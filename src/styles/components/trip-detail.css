@@ -6,6 +6,12 @@
     --trip-detail-divider: #e6e6e6;
     --trip-detail-label: #888;
     --trip-detail-chip-bg: #f3f3f3;
+    /* Match trip-detail__city (1.05rem × 1.2) so route markers align with the city line */
+    --trip-detail-route-marker-size: 0.7rem;
+    --trip-detail-route-place-row-height: calc(1.05rem * 1.2);
+    --trip-detail-route-marker-offset: calc(
+        (var(--trip-detail-route-place-row-height) - var(--trip-detail-route-marker-size)) / 2
+    );
     font-family: var(--ds-font-family);
     font-weight: var(--ds-font-weight-normal, 400);
     color: var(--ds-text-primary, #333);
@@ -63,53 +69,70 @@
 }
 .trip-detail--mobile .trip-detail__route, .trip-detail--desktop .trip-detail__route {
     display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+}
+.trip-detail--mobile .trip-detail__route-segment, .trip-detail--desktop .trip-detail__route-segment {
+    display: flex;
     align-items: stretch;
     gap: 0.75rem;
     width: 100%;
     min-width: 0;
 }
-.trip-detail--mobile .trip-detail__route-graphic, .trip-detail--desktop .trip-detail__route-graphic {
+.trip-detail--mobile .trip-detail__route-graphic-col, .trip-detail--desktop .trip-detail__route-graphic-col {
     position: relative;
     flex: 0 0 0.75rem;
     width: 0.75rem;
-    margin-top: 0.35rem;
-    margin-bottom: 0.15rem;
-}
-.trip-detail--mobile .trip-detail__route-graphic::before, .trip-detail--desktop .trip-detail__route-graphic::before {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 0.45rem;
-    bottom: 0.45rem;
-    width: 2px;
-    transform: translateX(-50%);
-    background: var(--ds-action, #016587);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 0;
+    /* Align marker with city row; segment line extends with negative bottom into next row (see .trip-detail__route-segment-line) */
+    padding-top: var(--trip-detail-route-marker-offset);
 }
 .trip-detail--mobile .trip-detail__route-marker, .trip-detail--desktop .trip-detail__route-marker {
-    position: absolute;
-    left: 50%;
-    width: 0.7rem;
-    height: 0.7rem;
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    align-self: center;
+    width: var(--trip-detail-route-marker-size);
+    height: var(--trip-detail-route-marker-size);
     border-radius: 50%;
-    transform: translateX(-50%);
     box-sizing: border-box;
     background: var(--trip-detail-canvas);
     border: 2px solid var(--ds-action, #016587);
 }
-.trip-detail--mobile .trip-detail__route-marker--origin, .trip-detail--desktop .trip-detail__route-marker--origin {
-    top: 0;
+.trip-detail--mobile .trip-detail__route-marker--stop, .trip-detail--desktop .trip-detail__route-marker--stop {
+    background: #bdbdbd;
+    border-color: #9e9e9e;
 }
 .trip-detail--mobile .trip-detail__route-marker--dest, .trip-detail--desktop .trip-detail__route-marker--dest {
-    bottom: 0;
+    background: var(--ds-action, #016587);
+    border-color: var(--ds-action, #016587);
+}
+.trip-detail--mobile .trip-detail__route-segment-line, .trip-detail--desktop .trip-detail__route-segment-line {
+    position: absolute;
+    left: 50%;
+    z-index: 0;
+    width: 2px;
+    transform: translateX(-50%);
+    top: calc(
+        var(--trip-detail-route-marker-offset) + var(--trip-detail-route-marker-size)
+    );
+    /* Bridge the gap into the next segment (same offset as this column's padding-top) */
+    bottom: calc(-1 * var(--trip-detail-route-marker-offset));
     background: var(--ds-action, #016587);
 }
-.trip-detail--mobile .trip-detail__route-content, .trip-detail--desktop .trip-detail__route-content {
+.trip-detail--mobile .trip-detail__route-text-col, .trip-detail--desktop .trip-detail__route-text-col {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 1.1rem;
     min-width: 0;
+    padding-bottom: 1.1rem;
+}
+.trip-detail--mobile .trip-detail__route-segment:last-child .trip-detail__route-text-col, .trip-detail--desktop .trip-detail__route-segment:last-child .trip-detail__route-text-col {
+    padding-bottom: 0;
 }
 .trip-detail--mobile .trip-detail__place, .trip-detail--desktop .trip-detail__place {
     display: flex;
@@ -257,12 +280,7 @@
     display: flex;
     align-items: center;
     gap: 0.65rem;
-    padding: 0.75rem 0;
-    border-top: 1px solid var(--trip-detail-divider);
-}
-.trip-detail--mobile .trip-detail__passengers .list-item:first-of-type, .trip-detail--desktop .trip-detail__passengers .list-item:first-of-type {
-    border-top: none;
-    padding-top: 0;
+    padding: 0 0 0.75rem;
 }
 .trip-detail--mobile .trip-detail__passengers .trip_passenger_avatar, .trip-detail--desktop .trip-detail__passengers .trip_passenger_avatar {
     display: inline-flex;
@@ -469,6 +487,32 @@
     min-width: 0;
 }
 
+.trip-detail__share {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    width: 100%;
+    max-width: 100%;
+}
+
+.trip-detail__share .trip-invite-friends-trigger,
+.trip-detail__share .trip-invite-friends-trigger__tooltip,
+.trip-detail__share .trip-invite-friends-trigger .app-button,
+.trip-detail__share .trip-detail__save-template {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.trip-detail__share .trip-invite-friends-trigger__tooltip {
+    padding: 0;
+}
+
+.trip-detail--desktop .trip-detail__condiciones .trip-detail__share {
+    margin-top: 1.25rem;
+}
+
 .trip-detail--desktop .trip-detail__lugares-col {
     display: flex;
     flex-direction: column;
@@ -489,6 +533,14 @@
 .trip-detail--desktop .trip-detail__cta {
     min-width: 0;
     flex: 0 1 auto;
+}
+
+.trip-detail--mobile .trip-detail__contribucion,
+.trip-detail--desktop .trip-detail__contribucion {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: stretch;
 }
 
 .trip-detail--desktop .trip-detail__cta {
@@ -761,13 +813,7 @@
     display: flex;
     align-items: center;
     gap: 0.65rem;
-    padding: 0.75rem 0;
-    border-top: 1px solid var(--trip-detail-divider);
-}
-
-.trip-detail--desktop .trip-detail__passengers .list-item:first-of-type {
-    border-top: none;
-    padding-top: 0;
+    padding: 0 0 0.75rem;
 }
 
 .trip-detail--desktop .trip-detail__passengers .trip_passenger_avatar {
@@ -784,6 +830,15 @@
     font-size: 0.7rem;
     line-height: 1;
     cursor: pointer;
+}
+
+/* Unlinked avatar/name (viewer cannot open passenger profiles): beats the
+   pointer cursor above, which outranks TripPassengers' scoped --static rule. */
+.trip-detail--mobile .trip-detail__passengers .trip_passenger_avatar--static,
+.trip-detail--desktop .trip-detail__passengers .trip_passenger_avatar--static,
+.trip-detail--mobile .trip-detail__passengers .trip_passenger_name--static,
+.trip-detail--desktop .trip-detail__passengers .trip_passenger_name--static {
+    cursor: default;
 }
 
 .trip-detail--desktop .trip-detail__passengers .trip_passenger_name {

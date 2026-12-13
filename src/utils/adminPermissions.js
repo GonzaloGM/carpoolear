@@ -31,7 +31,9 @@ export const ADMIN_PERMISSIONS = {
     CarCatalog: 'admin.cars.catalog',
     PulseView: 'admin.pulse.view',
     BadgesManage: 'admin.badges.manage',
-    CampaignsManage: 'admin.campaigns.manage'
+    CampaignsManage: 'admin.campaigns.manage',
+    DonationsManage: 'admin.donations.manage',
+    IncomeReportView: 'admin.income.report.view'
 };
 
 export const ADMIN_NAV_ITEMS = [
@@ -43,12 +45,21 @@ export const ADMIN_NAV_ITEMS = [
     { name: 'admin-users-delete-list', labelKey: 'pedidosDeEliminacionDeCuenta', permission: ADMIN_PERMISSIONS.UsersDeleteRequests },
     { name: 'admin-trips', labelKey: 'adminNavViajes', permission: ADMIN_PERMISSIONS.TripsView },
     { name: 'admin-exceso-contribucion', labelKey: 'adminNavExcesoContribucion', permission: ADMIN_PERMISSIONS.TripsExcessContribution },
+    { name: 'admin-donaciones', labelKey: 'adminNavDonaciones', permission: ADMIN_PERMISSIONS.DonationsManage },
+    { name: 'admin-club-carpoolear', labelKey: 'adminNavClubCarpoolear', permission: ADMIN_PERMISSIONS.DonationsManage },
     { name: 'admin-banned-users', labelKey: 'usuariosBloqueados', permission: ADMIN_PERMISSIONS.UsersBannedList },
     { name: 'admin-manual-identity-validations', labelKey: 'validacionesManuales', permission: ADMIN_PERMISSIONS.IdentityManualReview },
+    {
+        name: 'admin-manual-verification-completions-report',
+        labelKey: 'adminNavReporteVerificacionesManuales',
+        permission: ADMIN_PERMISSIONS.IdentityManualReview
+    },
     { name: 'admin-mp-rejected-validations', labelKey: 'rechazosMercadoPago', permission: ADMIN_PERMISSIONS.IdentityMpReview },
+    { name: 'admin-identity-verification-report', labelKey: 'adminNavReporteVerificaciones', permission: ADMIN_PERMISSIONS.IdentityStats },
     { name: 'admin-support-tickets', labelKey: 'soporte', permission: ADMIN_PERMISSIONS.SupportTickets },
     { name: 'admin-action-logs', labelKey: 'adminNavActionLogs', permission: ADMIN_PERMISSIONS.AuditView },
     { name: 'admin-changelogs', labelKey: 'adminNavChangelog', permission: ADMIN_PERMISSIONS.ChangelogsManage },
+    { name: 'admin-income-report', labelKey: 'adminNavReporteIngresos', permission: ADMIN_PERMISSIONS.IncomeReportView },
     { name: 'admin-car-brands', labelKey: 'adminNavCarCatalog', permission: ADMIN_PERMISSIONS.CarCatalog },
     { name: 'admin-car-colors', labelKey: 'adminCarColors', permission: ADMIN_PERMISSIONS.CarCatalog }
 ];

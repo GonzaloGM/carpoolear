@@ -58,6 +58,12 @@
                     {{ $t('filtroTicketsAbiertos') }}
                 </label>
             </div>
+            <div class="checkbox form-group support-tickets-admin-filters__needs-reply">
+                <label>
+                    <input v-model="filterAssignedToMe" type="checkbox" />
+                    {{ $t('filtroTicketsAsignadosAMi') }}
+                </label>
+            </div>
             <AppButton variant="secondary" size="sm" type="submit">{{ $t('buscar') }}</AppButton>
         </form>
         <p v-if="loading" class="alert alert-info">{{ $t('cargandoNotificaciones') }}</p>
@@ -67,13 +73,77 @@
             <table class="table table-hover support-tickets-table support-tickets-table--compact">
                 <thead>
                     <tr>
-                        <th class="support-tickets-table__subject">{{ capitalizeFirst($t('asuntoTicket')) }}</th>
-                        <th class="support-tickets-table__narrow">{{ capitalizeFirst($t('prioridad')) }}</th>
-                        <th class="support-tickets-table__narrow">{{ capitalizeFirst($t('creado')) }}</th>
-                        <th class="support-tickets-table__narrow">{{ capitalizeFirst($t('actualizado')) }}</th>
-                        <th class="support-tickets-table__narrow">{{ capitalizeFirst($t('estado')) }}</th>
-                        <th class="support-tickets-table__narrow">{{ capitalizeFirst($t('asignadoA')) }}</th>
-                        <th class="support-tickets-table__narrow">{{ capitalizeFirst($t('categoriaTicket')) }}</th>
+                        <th
+                            class="support-tickets-table__subject admin-support-th-sort"
+                            @click="toggleSort('subject')"
+                        >
+                            {{ capitalizeFirst($t('asuntoTicket')) }}
+                            <span
+                                v-if="sortKey === 'subject'"
+                                class="admin-support-sort-hint"
+                            >{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+                        </th>
+                        <th
+                            class="support-tickets-table__narrow admin-support-th-sort"
+                            @click="toggleSort('priority')"
+                        >
+                            {{ capitalizeFirst($t('prioridad')) }}
+                            <span
+                                v-if="sortKey === 'priority'"
+                                class="admin-support-sort-hint"
+                            >{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+                        </th>
+                        <th class="support-tickets-table__narrow">{{ capitalizeFirst($t('columnaClub')) }}</th>
+                        <th
+                            class="support-tickets-table__narrow admin-support-th-sort"
+                            @click="toggleSort('created_at')"
+                        >
+                            {{ capitalizeFirst($t('creado')) }}
+                            <span
+                                v-if="sortKey === 'created_at'"
+                                class="admin-support-sort-hint"
+                            >{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+                        </th>
+                        <th
+                            class="support-tickets-table__narrow admin-support-th-sort"
+                            @click="toggleSort('updated_at')"
+                        >
+                            {{ capitalizeFirst($t('actualizado')) }}
+                            <span
+                                v-if="sortKey === 'updated_at'"
+                                class="admin-support-sort-hint"
+                            >{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+                        </th>
+                        <th
+                            class="support-tickets-table__narrow admin-support-th-sort"
+                            @click="toggleSort('status')"
+                        >
+                            {{ capitalizeFirst($t('estado')) }}
+                            <span
+                                v-if="sortKey === 'status'"
+                                class="admin-support-sort-hint"
+                            >{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+                        </th>
+                        <th
+                            class="support-tickets-table__narrow admin-support-th-sort"
+                            @click="toggleSort('assigned_to')"
+                        >
+                            {{ capitalizeFirst($t('asignadoA')) }}
+                            <span
+                                v-if="sortKey === 'assigned_to'"
+                                class="admin-support-sort-hint"
+                            >{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+                        </th>
+                        <th
+                            class="support-tickets-table__narrow admin-support-th-sort"
+                            @click="toggleSort('type')"
+                        >
+                            {{ capitalizeFirst($t('categoriaTicket')) }}
+                            <span
+                                v-if="sortKey === 'type'"
+                                class="admin-support-sort-hint"
+                            >{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
@@ -108,6 +178,15 @@
                             </span>
                         </td>
                         <td class="support-tickets-table__narrow"><span :class="priorityClass(ticket.priority)">{{ priorityLabel(ticket.priority) }}</span></td>
+                        <td class="support-tickets-table__narrow">
+                            <img
+                                v-if="ticketOwnerIsClubMember(ticket)"
+                                :src="clubCarpoolearBadgeUrl"
+                                width="20"
+                                height="20"
+                                :alt="$t('adminClubCarpoolear')"
+                            />
+                        </td>
                         <td class="support-tickets-table__narrow" :title="fullDate(ticket.created_at)">{{ relativeDate(ticket.created_at) }}</td>
                         <td
                             class="support-tickets-table__narrow"
@@ -150,6 +229,7 @@ import {
 import { USER_TICKET_TYPE_OPTIONS } from '../../utils/supportTicketTypeOptions';
 import { TICKET_SOURCE_FEEDBACK_TAB } from '../../utils/supportTicketSources';
 import {
+    getNextAdminSupportTicketSortState,
     parseAdminSupportTicketListFiltersFromRoute
 } from '../../utils/adminSupportTicketListFilters';
 import { getUpdatedAgeAttentionClass, hasUnreadUserReplyIndicator } from '../../utils/supportTicketUpdatedAgeAttention';
@@ -170,7 +250,10 @@ export default {
             filterNeedsReply: false,
             filterOpen: false,
             filterCreatedByAdmin: false,
+            filterAssignedToMe: false,
             filterUserId: null,
+            sortKey: null,
+            sortDir: 'desc',
             listPage: 1,
             TICKET_SOURCE_FEEDBACK_TAB,
             listPerPage: DEFAULT_ADMIN_PER_PAGE,
@@ -189,6 +272,9 @@ export default {
         listPagination() {
             return this.listMeta && this.listMeta.pagination ? this.listMeta.pagination : null;
         },
+        clubCarpoolearBadgeUrl() {
+            return process.env.ROUTE_BASE + 'img/badges/club-carpoolear.png';
+        },
         listFilters() {
             return {
                 type: this.filterType,
@@ -196,9 +282,12 @@ export default {
                 needsReply: this.filterNeedsReply,
                 open: this.filterOpen,
                 createdByAdmin: this.filterCreatedByAdmin,
+                assignedToMe: this.filterAssignedToMe,
                 userId: this.filterUserId,
                 page: this.listPage,
-                perPage: this.listPerPage
+                perPage: this.listPerPage,
+                sortKey: this.sortKey,
+                sortDir: this.sortDir
             };
         }
     },
@@ -223,7 +312,10 @@ export default {
             this.filterNeedsReply = parsed.needsReply;
             this.filterOpen = parsed.open;
             this.filterCreatedByAdmin = parsed.createdByAdmin;
+            this.filterAssignedToMe = parsed.assignedToMe;
             this.filterUserId = parsed.userId;
+            this.sortKey = parsed.sortKey;
+            this.sortDir = parsed.sortDir;
             this.listPage = parsed.page;
             this.listPerPage = parsed.perPage;
         },
@@ -244,6 +336,9 @@ export default {
             if (this.filterCreatedByAdmin) {
                 query.created_by_admin = '1';
             }
+            if (this.filterAssignedToMe) {
+                query.assigned_to_me = '1';
+            }
             if (this.filterUserId) {
                 query.user_id = String(this.filterUserId);
             }
@@ -253,7 +348,22 @@ export default {
             if (this.listPerPage !== DEFAULT_ADMIN_PER_PAGE) {
                 query.per_page = String(this.listPerPage);
             }
+            if (this.sortKey) {
+                query.sort = this.sortKey;
+                query.direction = this.sortDir;
+            }
             this.$router.replace({ query });
+        },
+        toggleSort(column) {
+            const next = getNextAdminSupportTicketSortState(
+                this.sortKey,
+                this.sortDir,
+                column
+            );
+            this.sortKey = next.sortKey;
+            this.sortDir = next.sortDir;
+            this.listPage = 1;
+            this.syncFiltersToRoute();
         },
         applyFilters() {
             this.listPage = 1;
@@ -265,7 +375,7 @@ export default {
                 this.loading = true;
                 this.error = '';
             }
-            return this.fetchAdminList(this.listFilters)
+            return this.fetchAdminList(this.listFilters, { keepPrevious: silent })
                 .catch(() => {
                     if (!silent) {
                         this.error = this.$t('errorCargandoTickets');
@@ -365,6 +475,9 @@ export default {
             const name = assignedAdminDisplayName(ticket);
             return name || '-';
         },
+        ticketOwnerIsClubMember(ticket) {
+            return Number(ticket && ticket.club_carpoolear_active) === 1;
+        },
         goPrevPage() {
             const pagination = this.listPagination;
             if (!pagination || pagination.current_page <= 1) {
@@ -418,6 +531,22 @@ export default {
 .support-tickets-table thead th {
     background-color: #f3f6fa;
     border: 1px solid #dcdcdc;
+}
+
+.admin-support-th-sort {
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.admin-support-th-sort:hover {
+    background: #f5f5f5;
+}
+
+.admin-support-sort-hint {
+    color: #666;
+    margin-left: 4px;
+    font-size: 12px;
 }
 
 .support-tickets-table tbody td {

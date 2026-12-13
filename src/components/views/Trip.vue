@@ -8,21 +8,151 @@
                     'trip-detail--desktop': !isMobile
                 }"
             >
-                <div class="alert alert-info alert-sellado-viaje" v-if="this.trip.state == 'payment_failed'">
-                    <p>{{ $t('pagoFallo') }}</p>
-                    <p>{{ $t('viajeNoVisiblePagoFallo') }}</p>
-                    <p>{{ $t('pagarSelladoViaje', { amount: $n(this.config.module_trip_creation_payment_amount_cents / 100, 'currency') }) }}</p>
-                    <div id="walletBrick_container"></div>
+                <div
+                    v-if="showSelladoProcessingBanner"
+                    class="un-litro-banner un-litro-banner--processing"
+                    role="status"
+                >
+                    <p>
+                        <i class="fa fa-clock-o" aria-hidden="true"></i>
+                        {{ $t('unLitroBannerProcessing') }}
+                        <UnLitroInfoCard
+                            link-only
+                            :free-trips-amount="freeTripsAmount"
+                        />
+                    </p>
                 </div>
-                <div class="alert alert-info alert-sellado-viaje" v-if="this.trip.state == 'pending_payment'">
-                    <p>{{ $t('pagoRapiPago') }}</p>
-                    <p>{{ $t('viajeNoVisibleRapiPago') }}</p>
+                <div
+                    v-else-if="showUnLitroAdminNeedsPaymentCard"
+                    class="un-litro-banner un-litro-banner--pending"
+                    role="status"
+                    data-testid="un-litro-admin-needs-payment"
+                >
+                    <p>
+                        <i class="fa fa-clock-o" aria-hidden="true"></i>
+                        <span>
+                            <strong>{{
+                                $t('unLitroAdminNeedsPaymentTitle')
+                            }}</strong>
+                            {{ $t('unLitroAdminNeedsPaymentBody') }}
+                        </span>
+                        <UnLitroInfoCard
+                            link-only
+                            :free-trips-amount="freeTripsAmount"
+                        />
+                    </p>
                 </div>
-                <div class="alert alert-info alert-sellado-viaje" v-if="this.trip.state == 'awaiting_payment'">
-                    <p>{{ $t('viajeNoVisible') }}</p>
-                    <p>{{ $t('pagarSelladoViaje', { amount: $n(this.config.module_trip_creation_payment_amount_cents / 100, 'currency') }) }}</p>
-                    <div id="walletBrick_container"></div>
+                <div
+                    v-else-if="
+                        showUnLitroOwnerPaymentBanner &&
+                            selladoBannerKind === 'pending'
+                    "
+                    class="un-litro-banner un-litro-banner--pending"
+                    role="status"
+                >
+                    <p>
+                        <i class="fa fa-clock-o" aria-hidden="true"></i>
+                        {{ $t('unLitroBannerPending') }}
+                        <UnLitroInfoCard
+                            link-only
+                            :free-trips-amount="freeTripsAmount"
+                        />
+                    </p>
+                    <AppButton
+                        variant="primary"
+                        size="sm"
+                        @click="onPaySellado"
+                    >
+                        {{
+                            $t('unLitroBannerPayAmount', {
+                                amount: formattedSelladoPayAmount
+                            })
+                        }}
+                    </AppButton>
                 </div>
+                <div
+                    v-else-if="
+                        showUnLitroOwnerPaymentBanner &&
+                            selladoBannerKind === 'rapipago'
+                    "
+                    class="un-litro-banner un-litro-banner--rapipago"
+                    role="status"
+                >
+                    <p>
+                        <i class="fa fa-info-circle" aria-hidden="true"></i>
+                        {{ $t('unLitroBannerRapipago') }}
+                        <UnLitroInfoCard
+                            link-only
+                            :free-trips-amount="freeTripsAmount"
+                        />
+                    </p>
+                    <AppButton variant="secondary" size="sm">
+                        {{ $t('unLitroBannerRapipagoAction') }}
+                    </AppButton>
+                </div>
+                <div
+                    v-else-if="
+                        showUnLitroOwnerPaymentBanner &&
+                            selladoBannerKind === 'failed'
+                    "
+                    class="un-litro-banner un-litro-banner--failed"
+                    role="alert"
+                >
+                    <p>
+                        <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+                        {{ $t('unLitroBannerFailed') }}
+                        <UnLitroInfoCard
+                            link-only
+                            :free-trips-amount="freeTripsAmount"
+                        />
+                    </p>
+                    <AppButton
+                        variant="danger"
+                        size="sm"
+                        @click="onPaySellado"
+                    >
+                        {{ $t('unLitroBannerRetry') }}
+                    </AppButton>
+                </div>
+                <div
+                    v-else-if="showSelladoPublishedBanner"
+                    class="un-litro-banner un-litro-banner--published"
+                    role="status"
+                >
+                    <p>
+                        <i class="fa fa-check-circle" aria-hidden="true"></i>
+                        {{ $t('unLitroBannerPublished') }}
+                        <UnLitroInfoCard
+                            link-only
+                            :free-trips-amount="freeTripsAmount"
+                        />
+                    </p>
+                </div>
+                <modal
+                    v-if="showUnLitroPayModal"
+                    class="un-litro-pay-modal"
+                    name="un-litro-pay"
+                    :hide-footer="true"
+                    @close="showUnLitroPayModal = false"
+                >
+                    <template #header>
+                        <h3>{{ $t('unLitroPublishTitle') }}</h3>
+                    </template>
+                    <template #body>
+                        <UnLitroPayCard
+                            :trip="trip"
+                            :qr-enabled="qrEnabled"
+                            radio-group-name="un-litro-pay-method-modal"
+                            @pay-later="showUnLitroPayModal = false"
+                            @paid="onSelladoPaid"
+                        />
+                    </template>
+                </modal>
+                <UnLitroInfoCard
+                    v-if="showSelladoEmptyTripCreditCard"
+                    next-trip-complimentary
+                    :free-trips-amount="freeTripsAmount"
+                />
                 <div
                     class="alert alert-warning trip-seat-requests-warning"
                     role="alert"
@@ -206,16 +336,20 @@
                             </div>
                             <div class="trip-detail__detalle-stats">
                                 <TripStats />
+                                <TripDetailShareButton v-if="isMobile" />
                             </div>
                             <div
                                 v-if="!isMobile"
                                 class="trip-detail__detalle-aside"
                             >
                                 <div class="trip-detail__condiciones">
-                                    <h3 class="trip-detail__section-title">
-                                        {{ $t('tripDetailConditions') }}
-                                    </h3>
-                                    <TripData />
+                                    <template v-if="!trip.is_passenger">
+                                        <h3 class="trip-detail__section-title">
+                                            {{ $t('tripDetailConditions') }}
+                                        </h3>
+                                        <TripData />
+                                    </template>
+                                    <TripDetailShareButton v-if="!isMobile" />
                                 </div>
                             </div>
                         </div>
@@ -225,7 +359,13 @@
                         class="trip-detail__section"
                     >
                         <h3 class="trip-detail__section-title">
-                            {{ $t('tripDetailDriverMessage') }}
+                            {{
+                                $t(
+                                    trip.is_passenger
+                                        ? 'tripDetailPassengerMessage'
+                                        : 'tripDetailDriverMessage'
+                                )
+                            }}
                         </h3>
                         <p class="trip-detail__driver-message">
                             {{ trip.description }}
@@ -233,7 +373,10 @@
                     </section>
 
                     <template v-if="isMobile">
-                        <section class="trip-detail__section">
+                        <section
+                            v-if="!trip.is_passenger"
+                            class="trip-detail__section"
+                        >
                             <h3 class="trip-detail__section-title">
                                 {{ $t('tripDetailConditions') }}
                             </h3>
@@ -297,6 +440,14 @@
                             </div>
                             <div class="trip-detail__contribucion">
                                 <TripPrice />
+                                <UnLitroInfoCard
+                                    v-if="tripDetailUnLitroKind || tripDetailClubExempt"
+                                    :charged="tripDetailUnLitroKind === 'charged'"
+                                    :club-member-exempt="tripDetailClubExempt"
+                                    :complimentary="tripDetailUnLitroKind === 'complimentary'"
+                                    :bonificado="tripDetailUnLitroKind === 'bonificado'"
+                                    :free-trips-amount="freeTripsAmount"
+                                />
                             </div>
                             <div class="trip-detail__cta">
                                 <TripButtons
@@ -366,6 +517,24 @@ import {
     getSeatsPillLabel,
     getSeatsPillTone
 } from '../../utils/tripCardDisplay.js';
+import {
+    isTripCreationPaymentQrEnabled,
+    selladoDetailBannerKind,
+    shouldShowSelladoEmptyTripCreditCard,
+    shouldShowSelladoProcessingBanner,
+    shouldShowSelladoPublishedBanner,
+    tripPricingIncludesSellado,
+    unLitroCardKindForTripDetail
+} from '../../utils/tripSelladoUi.js';
+import { isActiveClubCarpoolearMember } from '../../utils/clubCarpoolearMember.js';
+import {
+    shouldShowUnLitroAdminNeedsPaymentCard,
+    shouldShowUnLitroOwnerPaymentBanner
+} from '../../utils/tripSelladoDisplay.js';
+import { formatPesoIntegerFromCents } from '../../utils/tripContributionDisplay.js';
+import { redirectOnIdentityValidationRequiredError } from '../../utils/identityValidationNavigation.js';
+import UserApi from '../../services/api/User';
+import TripApi from '../../services/api/Trips.js';
 import TripDriver from '../elements/TripDriver';
 import TripDetailRoute from '../elements/TripDetailRoute';
 import TripPrice from '../elements/TripPrice';
@@ -373,7 +542,10 @@ import TripData from '../elements/TripData';
 import TripStats from '../elements/TripStats';
 import TripPassengers from '../elements/TripPassengers';
 import TripButtons from '../elements/TripButtons';
+import TripDetailShareButton from '../elements/TripDetailShareButton.vue';
 import AppButton from '../ui/AppButton.vue';
+import UnLitroInfoCard from '../elements/UnLitroInfoCard.vue';
+import UnLitroPayCard from '../elements/UnLitroPayCard.vue';
 
 import { injectHead } from '@unhead/vue';
 import L from 'leaflet';
@@ -382,12 +554,18 @@ import { appLocaleToRoutingLanguage } from '../../main';
 import { leafletOsrmServiceUrl } from '../../utils/osrmRouting';
 import { ensureLeafletDefaultIconImages, tripWaypointIcon } from '../../utils/leafletIcons';
 import 'leaflet-routing-machine';
+import { addVectorTileLayer } from '../../utils/mapTiles';
+import { bindRoutingWaypointFitOnError } from '../../utils/leafletTripMap';
+
+let userApi = new UserApi();
+const tripsApi = new TripApi();
 
 export default {
     name: 'trip',
     beforeCreate() {
         this._tripLeafletMap = null;
         this._tripRoutingControl = null;
+        this._tripMapGeneration = 0;
     },
     data() {
         return {
@@ -416,12 +594,11 @@ export default {
                     location: null
                 }
             ],
-            url: 'https://{s}.tile.osm.org/{z}/{x}/{y}.png',
-            attribution:
-                '&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors',
             showModalRequestSeat: false,
+            showUnLitroPayModal: false,
+            has_complimentary_sellado: false,
+            selladoPaymentPollId: null,
             showModalPricing: false,
-            paymentBrickRendering: false,
             acceptPassengerValue: 0,
             acceptPricing: 0
         };
@@ -488,7 +665,6 @@ export default {
                     // this.trip = trip;
                     this.points = trip.points;
                     var self = this;
-                    this.$nextTick(function () { self.enablePayment(); });
                     self.$nextTick(() => {
                         self.$nextTick(() => {
                             self.syncTripRouteMap();
@@ -666,7 +842,9 @@ export default {
                     })
                     .catch((error) => {
                         if (this.$checkError(error, 'identity_validation_required')) {
-                            this.$router.push({ name: 'identity_validation' });
+                            if (!redirectOnIdentityValidationRequiredError(this.$router)) {
+                                this.$router.push({ name: 'identity_validation' });
+                            }
                             dialogs.message(this.$t('debesValidarIdentidadParaAccion'), {
                                 estado: 'error'
                             });
@@ -718,6 +896,7 @@ export default {
         },
 
         destroyTripRouteMap() {
+            this._tripMapGeneration += 1;
             if (this._tripRoutingControl && this._tripLeafletMap) {
                 try {
                     this._tripLeafletMap.removeControl(this._tripRoutingControl);
@@ -736,7 +915,7 @@ export default {
             }
         },
 
-        syncTripRouteMap() {
+        async syncTripRouteMap() {
             const el = this.$refs.tripMapEl;
             if (this.isPassengersView) {
                 this.destroyTripRouteMap();
@@ -746,9 +925,18 @@ export default {
                 return;
             }
             this.destroyTripRouteMap();
+            const gen = this._tripMapGeneration;
             const c = this.center;
             const map = L.map(el).setView([c.lat, c.lng], this.zoom);
-            L.tileLayer(this.url, { attribution: this.attribution }).addTo(map);
+            await addVectorTileLayer(map);
+            if (gen !== this._tripMapGeneration) {
+                try {
+                    map.remove();
+                } catch (_) {
+                    /* noop */
+                }
+                return;
+            }
             this._tripLeafletMap = map;
             const points = this.trip.points.map((point) =>
                 L.latLng(point.lat, point.lng)
@@ -776,6 +964,8 @@ export default {
                 language: routingLang,
                 draggableWaypoints: false,
                 addWaypoints: false,
+                show: false,
+                routeWhileDragging: false,
                 createMarker(i, wp) {
                     return L.marker(wp.latLng, {
                         draggable: false,
@@ -784,6 +974,7 @@ export default {
                 }
             });
             this._tripRoutingControl.addTo(map);
+            bindRoutingWaypointFitOnError(this._tripRoutingControl, map, points);
             map.invalidateSize();
         },
 
@@ -841,43 +1032,49 @@ export default {
             this.showModalRequestSeat = false;
             this.showModalPricing = false;
         },
-        enablePayment() {
-            if (typeof MercadoPago === 'undefined') return;
-            if (!this.trip || !this.trip.payment_id) return;
-            if (this.trip.state !== 'awaiting_payment' && this.trip.state !== 'payment_failed') return;
-            if (this.paymentBrickRendering) return;
-            this.paymentBrickRendering = true;
-
-            // Get or create the container
-            var container = document.getElementById('walletBrick_container');
-            if (!container) {
-                var banner = document.querySelector('.alert-sellado-viaje');
-                if (!banner) { this.paymentBrickRendering = false; return; }
-                container = document.createElement('div');
-                container.id = 'walletBrick_container';
-                banner.appendChild(container);
+        loadSelladoViaje() {
+            if (!this.user) {
+                return;
             }
-            container.innerHTML = '';
-
-            // Create a fresh MP instance and render the payment button
-            var mp = new MercadoPago(process.env.MERCADO_PAGO_PUBLIC_KEY);
-            var preferenceId = this.trip.payment_id;
-            mp.bricks().create("wallet", "walletBrick_container", {
-                initialization: { preferenceId: preferenceId }
-            }).catch(function (err) {
-                console.error('[MP] brick creation error, retrying...', err);
-                setTimeout(function () {
-                    var c = document.getElementById('walletBrick_container');
-                    if (c && c.children.length > 0) return;
-                    if (c) c.innerHTML = '';
-                    var mp2 = new MercadoPago(process.env.MERCADO_PAGO_PUBLIC_KEY);
-                    mp2.bricks().create("wallet", "walletBrick_container", {
-                        initialization: { preferenceId: preferenceId }
-                    }).catch(function (err2) {
-                        console.error('[MP] brick creation retry failed:', err2);
-                    });
-                }, 2000);
+            return userApi.selladoViaje().then((result) => {
+                this.has_complimentary_sellado = Boolean(
+                    result.data.has_complimentary_sellado
+                );
             });
+        },
+        onPaySellado() {
+            this.showUnLitroPayModal = true;
+        },
+        onSelladoPaid(trip) {
+            this.showUnLitroPayModal = false;
+            if (trip) {
+                this.trip = trip;
+            } else {
+                this.loadTrip();
+            }
+        },
+        startSelladoPaymentPoll() {
+            this.stopSelladoPaymentPoll();
+            this.selladoPaymentPollId = setInterval(() => {
+                this.loadTrip();
+            }, 5000);
+        },
+        syncSelladoPaymentFromReturn() {
+            const query = (this.$route && this.$route.query) || {};
+            const paymentId = query.payment_id || query.collection_id;
+            if (!paymentId || !this.id) {
+                return Promise.resolve();
+            }
+            return tripsApi
+                .syncSelladoPayment(this.id, paymentId)
+                .then(() => this.loadTrip())
+                .catch(() => {});
+        },
+        stopSelladoPaymentPoll() {
+            if (this.selladoPaymentPollId) {
+                clearInterval(this.selladoPaymentPollId);
+                this.selladoPaymentPollId = null;
+            }
         }
     },
 
@@ -887,22 +1084,13 @@ export default {
 
     mounted() {
         this.loadTrip();
+        this.loadSelladoViaje();
         this.syncTripDetailMobilePageClass();
         bus.on('back-click', this.onBackClick);
-
-        // Load Mercado Pago SDK if not already loaded
-        if (typeof MercadoPago === 'undefined') {
-            var self = this;
-            var script = document.createElement('script');
-            script.src = 'https://sdk.mercadopago.com/js/v2';
-            script.onload = function () {
-                self.$nextTick(function () { self.enablePayment(); });
-            };
-            document.body.appendChild(script);
-        }
     },
 
     beforeUnmount() {
+        this.stopSelladoPaymentPoll();
         this.destroyTripRouteMap();
         this.syncTripDetailMobilePageClass(false);
         bus.off('back-click', this.onBackClick);
@@ -915,11 +1103,20 @@ export default {
         id: function (value) {
             this.loadTrip();
         },
+        showSelladoProcessingBanner: {
+            immediate: true,
+            handler() {
+                if (this.showSelladoProcessingBanner) {
+                    this.syncSelladoPaymentFromReturn();
+                    this.startSelladoPaymentPoll();
+                    return;
+                }
+                this.stopSelladoPaymentPoll();
+            }
+        },
         trip: {
             deep: true,
             handler: function () {
-                var self = this;
-                this.$nextTick(function () { self.enablePayment(); });
                 if (this.trip && this.head) {
                     this.head.push({
                         meta: [
@@ -997,6 +1194,69 @@ export default {
         seatsLabel() {
             return getSeatsPillLabel(this.trip?.seats_available, this.$t);
         },
+        selladoBannerKind() {
+            return selladoDetailBannerKind(this.trip);
+        },
+        showUnLitroOwnerPaymentBanner() {
+            return shouldShowUnLitroOwnerPaymentBanner(this.trip, this.user);
+        },
+        showUnLitroAdminNeedsPaymentCard() {
+            return shouldShowUnLitroAdminNeedsPaymentCard(this.trip, this.user);
+        },
+        showSelladoPublishedBanner() {
+            return shouldShowSelladoPublishedBanner(
+                this.trip,
+                this.$route && this.$route.query
+            );
+        },
+        showSelladoProcessingBanner() {
+            return shouldShowSelladoProcessingBanner(
+                this.trip,
+                this.$route && this.$route.query
+            );
+        },
+        showSelladoEmptyTripCreditCard() {
+            return shouldShowSelladoEmptyTripCreditCard(this.trip, {
+                isOwner: this.owner
+            });
+        },
+        tripDetailUnLitroKind() {
+            const routeIncludesSellado = tripPricingIncludesSellado(this.trip);
+            return unLitroCardKindForTripDetail(this.trip, {
+                selladoEnabled:
+                    this.config && this.config.module_trip_creation_payment_enabled,
+                hasComplimentarySellado:
+                    this.owner &&
+                    this.has_complimentary_sellado &&
+                    routeIncludesSellado,
+                isOwner: this.owner
+            });
+        },
+        tripDetailClubExempt() {
+            return Boolean(
+                this.owner &&
+                    this.config &&
+                    this.config.module_trip_creation_payment_enabled &&
+                    isActiveClubCarpoolearMember(this.user) &&
+                    this.tripDetailUnLitroKind
+            );
+        },
+        qrEnabled() {
+            return isTripCreationPaymentQrEnabled(this.config);
+        },
+        formattedSelladoPayAmount() {
+            const cents =
+                (this.config && this.config.module_trip_creation_payment_amount_cents) ||
+                0;
+            return `$${formatPesoIntegerFromCents(cents)}`;
+        },
+        freeTripsAmount() {
+            return (
+                (this.config &&
+                    this.config.module_trip_creation_payment_trips_threshold) ||
+                0
+            );
+        },
         isTripExpired() {
             if (!this.trip || !this.trip.trip_date) {
                 return false;
@@ -1015,7 +1275,10 @@ export default {
         TripPassengers,
         TripButtons,
         TripPrice,
-        AppButton
+        TripDetailShareButton,
+        AppButton,
+        UnLitroInfoCard,
+        UnLitroPayCard
     },
 
     props: ['id', 'location']
@@ -1023,6 +1286,11 @@ export default {
 </script>
 
 <style scoped>
+.un-litro-pay-modal :deep(.modal-container) {
+    width: min(36rem, calc(100vw - 2rem));
+    max-width: min(36rem, calc(100vw - 2rem));
+}
+
 .trip-detail__modal-actions {
     display: flex;
     flex-wrap: wrap;
@@ -1058,7 +1326,58 @@ export default {
         padding-top: 1.5em;
     }
 }
-#walletBrick_container {
-    margin-top: 1rem;
+
+.un-litro-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin: 1rem 0;
+    padding: 0.85rem 1rem;
+    border-radius: 0.65rem;
+}
+
+.un-litro-banner p {
+    display: flex;
+    flex: 1 1 16rem;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.55rem;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.un-litro-banner :deep(.un-litro-card--link-only) {
+    display: inline;
+}
+
+.un-litro-banner i {
+    margin-top: 0.15rem;
+}
+
+.un-litro-banner--pending {
+    background: var(--ds-warning-bg, #ffecc8);
+    color: var(--ds-warning-text, #262626);
+}
+
+.un-litro-banner--processing {
+    background: var(--ds-info-bg, #e1effa);
+    color: var(--ds-text-primary, #22211f);
+}
+
+.un-litro-banner--rapipago {
+    background: var(--ds-info-bg, #e1effa);
+    color: var(--ds-text-primary, #22211f);
+}
+
+.un-litro-banner--failed {
+    background: var(--ds-error-bg, #fde8e8);
+    color: var(--ds-error-text, #7f1d1d);
+}
+
+.un-litro-banner--published {
+    background: var(--ds-success-bg, #bce7cc);
+    color: var(--ds-success-text, #147a42);
 }
 </style>

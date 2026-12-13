@@ -125,6 +125,9 @@
                     :distance-string="form.distanceString"
                     :estimated-time-string="form.estimatedTimeString"
                     :co2-string="form.CO2String"
+                    :selected-route-index="form.selectedRouteIndex"
+                    :has-multiple-route-options="form.hasMultipleRouteOptions"
+                    @route-index-selected="form.onRouteIndexSelected"
                     :center="form.center"
                     :zoom="form.zoom"
                     :url="form.url"
@@ -180,6 +183,9 @@
                     :distance-string="form.distanceString"
                     :estimated-time-string="form.estimatedTimeString"
                     :co2-string="form.CO2String"
+                    :selected-route-index="form.selectedRouteIndex"
+                    :has-multiple-route-options="form.hasMultipleRouteOptions"
+                    @route-index-selected="form.onRouteIndexSelected"
                     :center="form.center"
                     :zoom="form.zoom"
                     :url="form.url"
@@ -232,6 +238,9 @@
                     :distance-string="form.distanceString"
                     :estimated-time-string="form.estimatedTimeString"
                     :co2-string="form.CO2String"
+                    :selected-route-index="form.selectedRouteIndex"
+                    :has-multiple-route-options="form.hasMultipleRouteOptions"
+                    @route-index-selected="form.onRouteIndexSelected"
                     :center="form.center"
                     :zoom="form.zoom"
                     :url="form.url"
@@ -330,12 +339,12 @@
             </template>
 
             <!-- Step 5: Seats -->
-            <template v-if="currentStep === STEP.SEATS">
+            <template v-if="currentStep === STEP.SEATS && !isPassenger">
                 <h3 class="new-trip-wizard__question">
                     {{ $t('tripCreationStepSeatsQuestion') }}
                 </h3>
                 <TripSeatMapPanel
-                    v-if="!isPassenger && form.seatLayoutCapacity"
+                    v-if="form.seatLayoutCapacity"
                     :seat-layout-capacity="form.seatLayoutCapacity"
                     :passenger-seat-availability="form.passengerSeatAvailability"
                     @update:passenger-seat-availability="
@@ -344,11 +353,7 @@
                 />
                 <div class="trip_seats-available" v-else>
                     <label class="label-for-group">
-                        {{
-                            isPassenger
-                                ? $t('cuposNecesarios')
-                                : $t('lugaresDisponibles')
-                        }}
+                        {{ $t('lugaresDisponibles') }}
                     </label>
                     <div class="seats-widget">
                         <button
@@ -386,17 +391,40 @@
                 <TripContributionStepPanel
                     :price="form.price"
                     :recommended-seat-price-cents="
-                        form.recommended_seat_price_cents
+                        form.recommendedSeatPriceCentsForDisplay
                     "
                     :suggested-description="
                         form.contribucionRecomendadaCardDescripcionText
                     "
                     :pricing-breakdown="form.contributionPricingBreakdown"
                     :config="form.config"
+                    :show-un-litro-card="form.showUnLitroCard"
+                    :sellado-charged="form.selladoCharged"
+                    :sellado-club-exempt="form.selladoClubExempt"
+                    :sellado-complimentary="form.selladoComplimentary"
+                    :sellado-bonificado="form.selladoBonificado"
+                    :remaining-free-trips="form.remainingFreeTrips"
+                    :free-trips-amount="form.free_trips_amount"
                     :price-error="
                         form.priceError.state ? form.priceError.message : ''
                     "
+                    :no-cobrar-sena="form.no_cobrar_sena"
+                    :no-cobrar-sena-error="
+                        stepErrors.noCobrarSena
+                            ? $t(stepErrors.noCobrarSena)
+                            : ''
+                    "
+                    :no-lucrar="form.no_lucrar"
+                    :no-lucrar-error="
+                        form.lucrarError.state
+                            ? form.lucrarError.message
+                            : stepErrors.noLucrar
+                                ? $t(stepErrors.noLucrar)
+                                : ''
+                    "
                     @update:price="onContributionPriceUpdate"
+                    @update:noCobrarSena="form.no_cobrar_sena = $event"
+                    @update:noLucrar="form.no_lucrar = $event"
                 />
             </template>
 
@@ -415,7 +443,9 @@
                                 ? $t(stepErrors.description)
                                 : ''
                     "
+                    :show-preferences="!isPassenger"
                     :show-friends="!isPassenger"
+                    :is-passenger="isPassenger"
                     :kids-icon="form.tripStaticImg('icon-baby.svg')"
                     :smoking-icon="form.tripStaticImg('icon-smoke.svg')"
                     :pets-icon="form.tripStaticImg('icon-pet.svg')"
@@ -439,22 +469,37 @@
                     :time-label="reviewTimeLabel"
                     :show-vehicle="!isPassenger"
                     :vehicle-label="reviewVehicleLabel"
+                    :show-seats="!isPassenger"
                     :seats-count="form.trip.total_seats"
                     :show-contribution="
                         !isPassenger && navigationOptions.seatPriceEnabled
                     "
                     :price="form.price"
+                    :show-un-litro-card="form.showUnLitroCard"
+                    :sellado-charged="form.selladoCharged"
+                    :sellado-club-exempt="form.selladoClubExempt"
+                    :sellado-complimentary="form.selladoComplimentary"
+                    :sellado-bonificado="form.selladoBonificado"
+                    :sellado-amount-cents="form.selladoAmountCents"
+                    :remaining-free-trips="form.remainingFreeTrips"
+                    :free-trips-amount="form.free_trips_amount"
+                    :show-preferences="!isPassenger"
+                    :description="form.trip.description"
                     :allow-kids="form.trip.allow_kids"
                     :allow-smoking="form.trip.allow_smoking"
                     :allow-animals="form.trip.allow_animals"
-                    :show-no-lucrar="!isPassenger"
+                    :show-no-lucrar-on-review="
+                        !isPassenger && !navigationOptions.seatPriceEnabled
+                    "
                     :no-lucrar="form.no_lucrar"
                     :no-lucrar-error="
-                        form.lucrarError.state
-                            ? form.lucrarError.message
-                            : stepErrors.lastDetails
-                                ? $t(stepErrors.lastDetails)
-                                : ''
+                        !isPassenger && !navigationOptions.seatPriceEnabled
+                            ? form.lucrarError.state
+                                ? form.lucrarError.message
+                                : stepErrors.lastDetails
+                                    ? $t(stepErrors.lastDetails)
+                                    : ''
+                            : ''
                     "
                     @edit="setCurrentStep"
                     @update:noLucrar="form.no_lucrar = $event"
@@ -495,6 +540,37 @@
                             </option>
                         </select>
                     </AppField>
+                </div>
+            </template>
+        </modal>
+
+        <modal
+            v-if="showContributionExcessModal"
+            name="trip-creation-contribution-excess"
+            class="new-trip-wizard__contribution-excess-modal"
+            :hide-footer="true"
+            @close="closeContributionExcessModal"
+        >
+            <template #header>
+                <h3>{{ $t('tripContributionExcessModalTitle') }}</h3>
+            </template>
+            <template #body>
+                <div
+                    class="new-trip-wizard__contribution-excess text-left color-black"
+                    data-testid="trip-contribution-excess-modal"
+                >
+                    <p>{{ $t('tripContributionExcessModalBodyWarning') }}</p>
+                    <p>{{ $t('tripContributionExcessModalBodyApology') }}</p>
+                    <p>{{ $t('tripContributionExcessModalBodyThanks') }}</p>
+                    <div class="new-trip-wizard__contribution-excess-actions">
+                        <AppButton
+                            variant="primary"
+                            data-testid="trip-contribution-excess-confirm"
+                            @click="closeContributionExcessModal"
+                        >
+                            {{ $t('tripContributionExcessModalConfirm') }}
+                        </AppButton>
+                    </div>
                 </div>
             </template>
         </modal>
@@ -570,6 +646,9 @@ import {
     STEP,
     getNextStep,
     getPreviousStep,
+    getRoleSwitchState,
+    isStepDisabledForPassenger,
+    resolveVisibleStep,
     validateStep
 } from '../../utils/tripCreationSteps.js';
 import {
@@ -592,6 +671,9 @@ import {
 } from '../../utils/tripCreationStepQuery.js';
 import { shouldDisableTripCreationNext } from '../../utils/tripCreationTripInfo.js';
 import { getTripCreationWizardMountState } from '../../utils/tripCreationWizardMount.js';
+import { shouldShowContributionExcessWarning } from '../../utils/tripCreationContributionExcessWarning.js';
+import { resolveWizardStepperValidation } from '../../utils/tripCreationStepperValidation.js';
+import { scrollToFirstTripFormError } from '../../utils/tripFormValidationFeedback.js';
 
 export default {
     name: 'new-trip-creation-wizard',
@@ -633,6 +715,9 @@ export default {
             STEP,
             currentStep: STEP.ROLE,
             maxVisitedStep: STEP.ROLE,
+            // Seats picked as a driver, kept while the role cards are on
+            // passenger so switching back does not lose them.
+            driverTotalSeats: null,
             incompleteSteps: [],
             stepErrors: {},
             draftTimer: null,
@@ -642,7 +727,10 @@ export default {
             showTemplateModal: false,
             availableTemplates: [],
             selectedTemplateName: '',
-            allowDraftPersist: true
+            allowDraftPersist: true,
+            showContributionExcessModal: false,
+            // Once per wizard instance: NewTrip re-keys the wizard for every new trip creation.
+            hasShownContributionExcessModal: false
         };
     },
 
@@ -684,7 +772,16 @@ export default {
             if (this.isEditTripFlow) {
                 return this.$t('actualizar');
             }
+            if (this.form.selladoCharged) {
+                return this.$t('tripCreationContinueToPayment');
+            }
             return this.$t('tripCreationPublish');
+        },
+        reviewSubtitleKey() {
+            if (this.form.selladoCharged) {
+                return 'tripCreationStepLastDetailsSubtitleBeforePayment';
+            }
+            return 'tripCreationStepLastDetailsSubtitle';
         },
         savingLabel() {
             return this.isEditTripFlow ? this.$t('guardando') : this.$t('creando');
@@ -737,6 +834,38 @@ export default {
         },
         hasAvailableTemplates() {
             return this.availableTemplates.length > 0;
+        },
+        wizardValidationContext() {
+            return {
+                points: this.form.points,
+                puntoPartida: this.form.trip.punto_partida,
+                puntoLlegada: this.form.trip.punto_llegada,
+                useWeeklySchedule: this.form.useWeeklySchedule,
+                weeklySchedule: this.form.weeklySchedule,
+                weeklyScheduleTime: this.form.weeklyScheduleTime,
+                dateAnswer: this.form.dateAnswer,
+                time: this.form.time,
+                isPassenger: this.isPassenger,
+                cars: this.form.cars,
+                selectedCarId: this.form.selectedCarId,
+                seatLayoutCapacity: this.form.seatLayoutCapacity,
+                totalSeats: this.form.trip.total_seats,
+                passengers: this.form.passengers,
+                description: this.form.trip.description,
+                noLucrar: this.form.no_lucrar,
+                noCobrarSena: this.form.no_cobrar_sena,
+                seatPriceEnabled: Boolean(
+                    this.form.config && this.form.config.module_seat_price_enabled
+                ),
+                maxPriceEnabled: Boolean(
+                    this.form.config && this.form.config.module_max_price_enabled
+                ),
+                price: this.form.price,
+                maximumSeatPriceCents: this.form.maximum_seat_price_cents,
+                maximumTripPriceCents: this.form.maximum_trip_price_cents,
+                osmCountry: this.form.config?.osm_country,
+                allowForeignPoints: this.form.allowForeignPoints
+            };
         }
     },
 
@@ -773,6 +902,12 @@ export default {
             deep: true,
             handler() {
                 this.scheduleDraftSave();
+            }
+        },
+        wizardValidationContext: {
+            deep: true,
+            handler() {
+                this.refreshIncompleteStepperState();
             }
         }
     },
@@ -910,8 +1045,18 @@ export default {
 
             applyTripCreationTemplateToForm(this.form, draft);
             this.form.parentTripId = draft.parentTripId || null;
-            this.currentStep = draft.currentStep || STEP.ROLE;
-            this.maxVisitedStep = draft.maxVisitedStep || this.currentStep;
+            // A draft saved on a step this role no longer shows (e.g. a
+            // passenger draft from before seats were skipped) resumes on the
+            // next visible step instead of rendering a hidden one.
+            this.currentStep = resolveVisibleStep(
+                draft.currentStep || STEP.ROLE,
+                this.isPassenger,
+                this.navigationOptions
+            );
+            this.maxVisitedStep = Math.max(
+                draft.maxVisitedStep || this.currentStep,
+                this.currentStep
+            );
             if (
                 this.form.points[0]?.json &&
                 last(this.form.points)?.json
@@ -995,35 +1140,21 @@ export default {
             this.revalidateVisitedSteps();
         },
         buildValidationContext() {
-            return {
-                points: this.form.points,
-                puntoPartida: this.form.trip.punto_partida,
-                puntoLlegada: this.form.trip.punto_llegada,
-                useWeeklySchedule: this.form.useWeeklySchedule,
-                weeklySchedule: this.form.weeklySchedule,
-                weeklyScheduleTime: this.form.weeklyScheduleTime,
-                dateAnswer: this.form.dateAnswer,
-                time: this.form.time,
-                isPassenger: this.isPassenger,
-                cars: this.form.cars,
-                selectedCarId: this.form.selectedCarId,
-                seatLayoutCapacity: this.form.seatLayoutCapacity,
-                totalSeats: this.form.trip.total_seats,
-                passengers: this.form.passengers,
-                description: this.form.trip.description,
-                noLucrar: this.form.no_lucrar,
-                seatPriceEnabled: Boolean(
-                    this.form.config && this.form.config.module_seat_price_enabled
-                ),
-                maxPriceEnabled: Boolean(
-                    this.form.config && this.form.config.module_max_price_enabled
-                ),
-                price: this.form.price,
-                maximumSeatPriceCents: this.form.maximum_seat_price_cents,
-                maximumTripPriceCents: this.form.maximum_trip_price_cents,
-                osmCountry: this.form.config?.osm_country,
-                allowForeignPoints: this.form.allowForeignPoints
-            };
+            return this.wizardValidationContext;
+        },
+        refreshIncompleteStepperState() {
+            const context = this.buildValidationContext();
+            const next = resolveWizardStepperValidation({
+                incompleteSteps: this.incompleteSteps,
+                currentStep: this.currentStep,
+                stepErrors: this.stepErrors,
+                validateStepFor: (step) => validateStep(step, context)
+            });
+            this.incompleteSteps = next.incompleteSteps;
+            this.stepErrors = next.stepErrors;
+            this.syncPuntoDetailErrors(this.stepErrors);
+            this.syncSeatPriceErrors(this.stepErrors);
+            this.syncDescriptionErrors(this.stepErrors);
         },
         syncPuntoDetailErrors(errors = {}) {
             if (errors.puntoPartida) {
@@ -1071,6 +1202,11 @@ export default {
             this.updateIncompleteSteps(this.currentStep, result.valid);
             return result.valid;
         },
+        scrollToFirstFormError() {
+            this.$nextTick(() => {
+                scrollToFirstTripFormError(this.$el);
+            });
+        },
         syncDescriptionErrors(errors = {}) {
             if (this.currentStep !== STEP.DESCRIPTION) {
                 return;
@@ -1094,7 +1230,7 @@ export default {
         revalidateVisitedSteps() {
             const steps = [];
             for (let s = STEP.ROLE; s <= this.maxVisitedStep; s++) {
-                if (this.isPassenger && (s === STEP.CAR || s === STEP.CONTRIBUTION)) {
+                if (isStepDisabledForPassenger(s, this.isPassenger)) {
                     continue;
                 }
                 if (
@@ -1182,6 +1318,7 @@ export default {
         },
         goNext() {
             if (!this.validateCurrentStep()) {
+                this.scrollToFirstFormError();
                 return;
             }
             if (
@@ -1190,6 +1327,9 @@ export default {
                     tripInfoStatus: this.form.tripInfoStatus
                 })
             ) {
+                return;
+            }
+            if (this.maybeShowContributionExcessModal()) {
                 return;
             }
             if (
@@ -1215,6 +1355,34 @@ export default {
                 }
                 this.setCurrentStep(next);
             }
+        },
+        maybeShowContributionExcessModal() {
+            // Same description, price and maximum cap the contribution step validates against.
+            const {
+                description,
+                price,
+                maxPriceEnabled,
+                maximumSeatPriceCents,
+                maximumTripPriceCents
+            } = this.buildValidationContext();
+            const shouldShow = shouldShowContributionExcessWarning({
+                step: this.currentStep,
+                description,
+                price,
+                maxPriceEnabled,
+                maximumSeatPriceCents,
+                maximumTripPriceCents,
+                alreadyShown: this.hasShownContributionExcessModal,
+                isEdit: this.isEditTripFlow
+            });
+            if (shouldShow) {
+                this.hasShownContributionExcessModal = true;
+                this.showContributionExcessModal = true;
+            }
+            return shouldShow;
+        },
+        closeContributionExcessModal() {
+            this.showContributionExcessModal = false;
         },
         goBack() {
             if (this.currentStep === STEP.STOPS) {
@@ -1243,6 +1411,7 @@ export default {
         },
         async onSubmit() {
             if (!this.validateCurrentStep()) {
+                this.scrollToFirstFormError();
                 return;
             }
             await this.form.save();
@@ -1254,6 +1423,7 @@ export default {
         handleSaveFailure() {
             if (this.form.carSelectionError?.state) {
                 this.setCurrentStep(STEP.CAR);
+                this.scrollToFirstFormError();
                 return;
             }
             if (this.form.showCompleteCarModal || this.form.showTripCarsModal) {
@@ -1264,13 +1434,23 @@ export default {
             if (firstIncomplete) {
                 this.setCurrentStep(firstIncomplete);
             }
+            this.scrollToFirstFormError();
         },
         setPassengerMode(value) {
             if (Number(this.form.trip.is_passenger) === value) {
                 return;
             }
+            const roleSwitch = getRoleSwitchState({
+                toPassenger: Number(value) === 1,
+                totalSeats: this.form.trip.total_seats,
+                driverTotalSeats: this.driverTotalSeats,
+                maxVisitedStep: this.maxVisitedStep
+            });
             this.form.trip.is_passenger = value;
-            if (this.isPassenger && this.currentStep === STEP.CAR) {
+            this.form.trip.total_seats = roleSwitch.totalSeats;
+            this.driverTotalSeats = roleSwitch.driverTotalSeats;
+            this.maxVisitedStep = roleSwitch.maxVisitedStep;
+            if (isStepDisabledForPassenger(this.currentStep, this.isPassenger)) {
                 this.setCurrentStep(STEP.SCHEDULE);
             }
             this.revalidateVisitedSteps();
@@ -1476,6 +1656,40 @@ export default {
 
 .new-trip-wizard__template-modal label {
     color: #333;
+}
+
+/*
+ * Modal stacks several default gaps between the slotted title and body
+ * (h3 bottom margin, header bottom padding, body top margin and padding, and
+ * the paragraph top margin): ~84px. Tighten them for this modal only.
+ */
+.new-trip-wizard__contribution-excess-modal.modal-mask :deep(.modal-wrapper .modal-container) {
+    gap: 0;
+}
+
+.new-trip-wizard__contribution-excess-modal :deep(.modal-container .modal-header) {
+    padding-bottom: 0;
+}
+
+.new-trip-wizard__contribution-excess-modal :deep(.modal-container .modal-header h3) {
+    margin: 0 0 0.625rem;
+}
+
+.new-trip-wizard__contribution-excess-modal :deep(.modal-container .modal-body) {
+    margin: 0;
+    padding-top: 0.5rem;
+}
+
+.new-trip-wizard__contribution-excess p {
+    line-height: 1.45;
+    margin: 0 0 1rem;
+}
+
+.new-trip-wizard__contribution-excess-actions {
+    display: flex;
+    justify-content: center;
+    /* Collapses with the last paragraph's 1rem bottom margin: 24px before the button. */
+    margin-top: 1.5rem;
 }
 
 .new-trip-wizard__role-cards {

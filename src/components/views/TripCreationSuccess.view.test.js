@@ -3,7 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const componentPath = path.resolve(__dirname, 'TripCreationSuccess.vue');
-const componentSource = fs.readFileSync(componentPath, 'utf8');
+const componentSource = fs
+    .readFileSync(componentPath, 'utf8')
+    .replace(/\r\n/g, '\n');
 
 describe('TripCreationSuccess.vue', () => {
     it('offers a return-trip button for driver trips', () => {
@@ -13,9 +15,10 @@ describe('TripCreationSuccess.vue', () => {
         expect(componentSource).toContain('!trip.is_passenger');
     });
 
-    it('builds share text with trip date, destination and url', () => {
-        expect(componentSource).toContain('buildTripShareMessage');
-        expect(componentSource).toContain('translate: (key, params) => this.$t(key, params)');
+    it('shares trip detail through shareTripDetail', () => {
+        expect(componentSource).toContain('shareTripDetail');
+        expect(componentSource).not.toContain('buildTripShareMessage');
+        expect(componentSource).not.toContain('shareContent');
         expect(componentSource).not.toContain("'publicarUnViajeCompartir'");
     });
 
@@ -76,6 +79,59 @@ describe('TripCreationSuccess.vue', () => {
         );
         expect(componentSource).toMatch(
             /variant="secondary"[\s\S]*?data-testid="trip-creation-save-template"[\s\S]*?icon-left="fa fa-bookmark"/
+        );
+    });
+
+    it('shows Bonificado or Este viaje aporta with last-step card styling', () => {
+        expect(componentSource).toContain('unLitroCardKindFromTrip');
+        expect(componentSource).toContain('v-if="unLitroKind"');
+        expect(componentSource).toContain(':charged="unLitroKind === \'charged\'"');
+        expect(componentSource).toContain(
+            ':complimentary="unLitroKind === \'complimentary\'"'
+        );
+        expect(componentSource).toContain(':bonificado="unLitroKind === \'bonificado\'"');
+        expect(componentSource).toContain('hasComplimentarySellado');
+        expect(componentSource).toContain('trip-creation-success__un-litro');
+        expect(componentSource).toContain("$t('unLitroSectionTitle')");
+        expect(componentSource).toContain('text-align: left');
+    });
+
+    it('shows Un litro payment methods before share actions when sellado is pending', () => {
+        expect(componentSource).toContain('isSelladoPending');
+        expect(componentSource).toContain("$t('unLitroPublishTitle')");
+        expect(componentSource).toContain('UnLitroPayCard');
+        expect(componentSource).toContain(':qr-enabled="qrEnabled"');
+        expect(componentSource).toContain('isTripCreationPaymentQrEnabled');
+        expect(componentSource).not.toContain('RapiPago');
+        const payCardIdx = componentSource.indexOf('<UnLitroPayCard');
+        const shareIdx = componentSource.indexOf('data-testid="trip-creation-share"');
+        expect(payCardIdx).toBeGreaterThan(-1);
+        expect(shareIdx).toBeGreaterThan(payCardIdx);
+        expect(componentSource).not.toMatch(
+            /v-if="!showUnLitroPayment"[\s\S]*?class="trip-creation-success__actions"/
+        );
+        expect(componentSource).toContain(
+            'v-if="!showUnLitroPayment"\n            class="trip-creation-success__invite"'
+        );
+    });
+
+    it('keeps share, return trip and save template visible while Un litro is unpaid', () => {
+        expect(componentSource).toContain('data-testid="trip-creation-share"');
+        expect(componentSource).toContain('data-testid="trip-creation-return-trip"');
+        expect(componentSource).toContain('data-testid="trip-creation-save-template"');
+        expect(componentSource).toContain('canSaveTemplate');
+        expect(componentSource).not.toMatch(
+            /v-if="!showUnLitroPayment"[\s\S]*?class="trip-creation-success__actions"/
+        );
+        expect(componentSource).toContain(
+            'v-if="!showUnLitroPayment"\n            class="trip-creation-success__invite"'
+        );
+    });
+
+    it('scrolls to the top when the success screen is shown', () => {
+        expect(componentSource).toContain('window.scrollTo(0, 0)');
+        expect(componentSource).toMatch(
+            /mounted\(\)\s*\{[\s\S]*window\.scrollTo\(0,\s*0\)/
         );
     });
 });

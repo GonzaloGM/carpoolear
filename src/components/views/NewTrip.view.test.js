@@ -8,10 +8,27 @@ const carStepPanelPath = path.resolve(
     __dirname,
     '../elements/TripCarStepPanel.vue'
 );
-const viewSource = fs.readFileSync(viewPath, 'utf8');
-const wizardSource = fs.readFileSync(wizardPath, 'utf8');
-const carStepPanelSource = fs.readFileSync(carStepPanelPath, 'utf8');
-const uiSource = viewSource + wizardSource + carStepPanelSource;
+const readSource = (filePath) =>
+    fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n');
+const viewSource = readSource(viewPath);
+const wizardSource = readSource(wizardPath);
+const carStepPanelSource = readSource(carStepPanelPath);
+const contributionStepPanelSource = readSource(
+    path.resolve(__dirname, '../elements/TripContributionStepPanel.vue')
+);
+const preferencesStepPanelSource = readSource(
+    path.resolve(__dirname, '../elements/TripPreferencesStepPanel.vue')
+);
+const tripSeatsSource = readSource(
+    path.resolve(__dirname, '../elements/TripSeats.vue')
+);
+const uiSource =
+    viewSource +
+    wizardSource +
+    carStepPanelSource +
+    contributionStepPanelSource +
+    preferencesStepPanelSource +
+    tripSeatsSource;
 
 describe('NewTrip.vue page card shell', () => {
     it('wraps content in a white card with Crear/Editar viaje heading', () => {
@@ -66,14 +83,27 @@ describe('NewTrip.vue negative contribution validation', () => {
     });
 
     it('sets min zero on contribution inputs', () => {
-        expect(uiSource).toMatch(/min="0"/s);
-        expect(wizardSource).toMatch(
-            /<AppInput[\s\S]*?type="number"[\s\S]*?min="0"/
+        expect(contributionStepPanelSource).toMatch(/min="0"/);
+        expect(contributionStepPanelSource).toMatch(
+            /<input[\s\S]*?type="number"[\s\S]*?min="0"/
         );
     });
 });
 
 describe('NewTrip.vue max contribution validation timing', () => {
+    it('hides the max contribution warning while typing once the amount is within the cap', () => {
+        expect(viewSource).toContain('resolveLiveContributionPriceError');
+        expect(viewSource).toMatch(
+            /validatePrice\(\)[\s\S]*?resolveLiveContributionPriceError/s
+        );
+        expect(viewSource).toMatch(
+            /validateReturnPrice\(\)[\s\S]*?resolveLiveContributionPriceError/s
+        );
+        expect(viewSource).not.toMatch(
+            /validatePrice\(\)[\s\S]*?this\.priceError\.message ===\s*\n\s*this\.getMaxContributionExceededMessage/s
+        );
+    });
+
     it('defers max contribution checks until trip-info cap is available', () => {
         expect(viewSource).toContain("from '../../utils/tripMaxPriceValidation.js'");
         expect(viewSource).toContain('exceedsMaximumSeatPrice');
@@ -109,10 +139,10 @@ describe('NewTrip.vue trip car selection', () => {
 
 describe('NewTrip.vue autoaccept friends requests', () => {
     it('defaults autoaccept friends requests to checked on new trips', () => {
-        expect(uiSource).toContain("$t('aceptarPedidosAmigosAutomaticamente')");
+        expect(uiSource).toContain("$t('tripPrefFriendsTitle')");
         expect(uiSource).toContain('autoaccept_friends_requests');
         expect(viewSource).toMatch(/autoaccept_friends_requests:\s*true/);
-        expect(uiSource).toContain('checkbox-trip-autoaccept-friends');
+        expect(preferencesStepPanelSource).toContain('update:autoacceptFriends');
     });
 
     it('includes autoaccept_friends_requests in create payload normalization', () => {
@@ -229,7 +259,7 @@ describe('NewTrip.vue rear seat comfort preference', () => {
 
 describe('NewTrip.vue trip cars editor modal', () => {
     it('opens in-page cars editor instead of navigating to profile settings', () => {
-        expect(carStepPanelSource).toContain("$t('editarAutosEnViaje')");
+        expect(carStepPanelSource).toContain("$t('tripCreationAddVehicle')");
         expect(carStepPanelSource).toContain("$emit('edit-cars')");
         expect(wizardSource).toContain('@edit-cars="form.openTripCarsModal"');
         expect(uiSource).not.toContain("$t('agregarNuevoAutoEnPerfil')");
@@ -255,6 +285,9 @@ describe('NewTrip.vue trip cars editor modal', () => {
 describe('NewTrip.vue trip creation template snapshot', () => {
     it('passes a creation snapshot to the success screen for template saving', () => {
         expect(viewSource).toContain(':creation-snapshot="creationSnapshot"');
+        expect(viewSource).toContain(
+            ':has-complimentary-sellado="selladoComplimentary"'
+        );
         expect(viewSource).toContain('creationSnapshot: null');
         expect(viewSource).toMatch(
             /createTrip\(trip\)[\s\S]*?this\.creationSnapshot = buildOutboundTripCreationSnapshot\(this\)/s
@@ -280,7 +313,7 @@ describe('NewTrip.vue trip creation template snapshot', () => {
         expect(leaveGuard).toBeTruthy();
         expect(leaveGuard).toContain('showWizardSuccess');
         expect(leaveGuard).toContain('clearTripCreationDraft');
-        // Remounting the wizard here syncs ?step=1 and races Ver viaje → detail.
+        // Remounting the wizard here syncs ?step=1 and races Ver viaje -> detail.
         expect(leaveGuard).not.toContain('this.resetTripCreationForm');
 
         expect(viewSource).toMatch(
@@ -344,13 +377,103 @@ describe('NewTrip.vue incomplete car completion', () => {
 describe('NewTrip.vue contribution pricing breakdown', () => {
     it('stores trip-info pricing breakdown and passes occupants into the contribution step', () => {
         expect(viewSource).toContain('pricing_breakdown');
-        expect(viewSource).toMatch(
-            /this\.pricing_breakdown = result\.data\.pricing_breakdown/
-        );
+        expect(viewSource).toContain('applyTripInfoDataForRouteIndex');
         expect(viewSource).toContain('withOccupants');
         expect(viewSource).toContain('contributionPricingBreakdown');
         expect(wizardSource).toContain(':pricing-breakdown=');
         expect(wizardSource).toContain('form.contributionPricingBreakdown');
         expect(wizardSource).toContain(':config="form.config"');
+        expect(wizardSource).toContain(':show-un-litro-card="form.showUnLitroCard"');
+        expect(wizardSource).toContain(':sellado-charged="form.selladoCharged"');
+        expect(wizardSource).toContain(':sellado-bonificado="form.selladoBonificado"');
+        expect(wizardSource).toContain(':remaining-free-trips="form.remainingFreeTrips"');
+        expect(viewSource).toContain('applySelladoChargeToBreakdown');
+        expect(viewSource).toContain('shouldChargeSellado');
+        expect(viewSource).toContain('shouldShowUnLitroCard');
+        expect(viewSource).toContain('shouldShowSelladoBonificadoCard');
+        expect(viewSource).toContain('isOverSelladoFreeLimit');
+        expect(viewSource).toContain('selladoQuotaLoaded');
+        expect(viewSource).toContain('selladoCharged');
+        expect(viewSource).toContain('selladoBonificado');
+        expect(viewSource).toContain('showUnLitroCard');
+        expect(viewSource).not.toContain('alert-sellado-viaje');
+        expect(viewSource).not.toContain('mensajeContandoSobreSelladoViaje');
+        expect(viewSource).toMatch(
+            /contribucionRecomendadaCardDescripcionText\(\)[\s\S]*this\.selladoCharged[\s\S]*contribucionRecomendadaCardDescripcionConSellado/
+        );
+        expect(viewSource).toMatch(
+            /contribucionPorPersonaTooltipText\(\)[\s\S]*this\.selladoCharged[\s\S]*contribucionPorPersonaTooltipConSellado/
+        );
+    });
+
+    it('waives Un litro with complimentary copy when empty-trip credit applies', () => {
+        expect(viewSource).toContain('has_complimentary_sellado');
+        expect(viewSource).toContain('shouldShowSelladoComplimentaryCard');
+        expect(viewSource).toContain('selladoComplimentary');
+        expect(viewSource).toContain('hasComplimentarySellado');
+        expect(wizardSource).toContain(':sellado-complimentary="form.selladoComplimentary"');
+        expect(viewSource).toMatch(
+            /finalizeTripCreationSuccess\([\s\S]*loadSelladoViaje/
+        );
+        expect(
+            (wizardSource.match(/:sellado-bonificado="form.selladoBonificado"/g) || [])
+                .length
+        ).toBe(2);
+    });
+
+    it('keeps route_needs_payment from the latest trip-info response when the route is edited', () => {
+        expect(viewSource).toContain('tripInfoRequestId');
+        expect(viewSource).toMatch(
+            /requestId !== this\.tripInfoRequestId/
+        );
+        expect(viewSource).toContain('applyTripInfoDataForRouteIndex');
+        expect(viewSource).toMatch(
+            /loadSelladoViaje[\s\S]*selladoQuotaLoaded\s*=\s*true/
+        );
+    });
+});
+
+describe('NewTrip.vue Club Carpoolear status refresh', () => {
+    it('refetches user and sellado quota when the tab becomes visible again', () => {
+        expect(viewSource).toContain('createVisibleTabRefreshHandler');
+        expect(viewSource).toContain('refreshClubCarpoolearStatus');
+        expect(viewSource).toMatch(
+            /document\.addEventListener\(\s*['"]visibilitychange['"]/
+        );
+        expect(viewSource).toMatch(
+            /refreshClubCarpoolearStatus[\s\S]*fetchUser[\s\S]*loadSelladoViaje/
+        );
+    });
+});
+
+describe('NewTrip.vue route alternatives', () => {
+    it('requests trip-info with route_index and applies selected option metrics', () => {
+        expect(viewSource).toContain('selectedRouteIndex');
+        expect(viewSource).toContain('routeOptions');
+        expect(viewSource).toContain('selected_route_index');
+        expect(viewSource).toMatch(/data\.route_index = this\.selectedRouteIndex/);
+        expect(viewSource).toContain('applyTripInfoDataForRouteIndex');
+        expect(viewSource).toContain('onRouteIndexSelected');
+    });
+
+    it('resets selected route index when waypoints change', () => {
+        expect(viewSource).toMatch(
+            /getPlace\([\s\S]*this\.selectedRouteIndex = 0/
+        );
+        expect(viewSource).toMatch(
+            /resetPoints\([\s\S]*this\.selectedRouteIndex = 0/
+        );
+    });
+
+    it('restores selected_route_index when editing an existing trip', () => {
+        expect(viewSource).toMatch(
+            /restoreData\([\s\S]*trip\.selected_route_index/
+        );
+    });
+});
+
+describe('NewTrip.vue no-deposit commitment', () => {
+    it('defaults the no-deposit checkbox to unchecked', () => {
+        expect(viewSource).toMatch(/no_cobrar_sena:\s*false/);
     });
 });

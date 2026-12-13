@@ -1,4 +1,5 @@
 import TaggedApi from '../../classes/TaggedApi';
+import { DEFAULT_SUPPORT_TICKET_MAX_ATTACHMENTS } from '../../utils/supportTicketAttachments';
 
 class TicketsApi extends TaggedApi {
     list() {
@@ -17,10 +18,6 @@ class TicketsApi extends TaggedApi {
     reply(id, data) {
         const body = this.toFormData(data);
         return this.post('/api/support/tickets/' + id + '/replies', body);
-    }
-
-    close(id, data = {}) {
-        return this.post('/api/support/tickets/' + id + '/close', data);
     }
 
     adminList(params = {}) {
@@ -116,7 +113,7 @@ class TicketsApi extends TaggedApi {
             const value = data[key];
             if (value == null) return;
             if (key === 'attachments' && Array.isArray(value)) {
-                value.slice(0, 3).forEach((file) => {
+                value.slice(0, DEFAULT_SUPPORT_TICKET_MAX_ATTACHMENTS).forEach((file) => {
                     form.append('attachments[]', file);
                 });
                 return;

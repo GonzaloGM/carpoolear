@@ -23,7 +23,7 @@ describe('trip contribution breakdown labels', () => {
                 'Estimación de peajes: $ {amount} ({percent}%)'
             );
             expect(messages[locale].tripContributionBreakdownSellado).toBe(
-                'Sellado de viaje: $ {amount}'
+                'Un litro para Carpoolear: $ {amount}'
             );
             expect(
                 messages[locale].tripContributionBreakdownSelladoBonificado
@@ -42,6 +42,12 @@ describe('trip contribution breakdown labels', () => {
             );
             expect(messages[locale].tripContributionBreakdownPerPerson).toBe(
                 'Costo por persona: $ {total} / {count} = $ {amount}'
+            );
+            expect(messages[locale].tripContributionBreakdownFuel).toBe(
+                '{liters} litros de combustible premium'
+            );
+            expect(messages[locale].tripContributionBreakdownTollsLabel).toBe(
+                'Peajes ({percent}%)'
             );
         }
     );
@@ -63,7 +69,7 @@ describe('trip contribution breakdown labels', () => {
             'Estimated tolls: $ {amount} ({percent}%)'
         );
         expect(messages.en.tripContributionBreakdownSellado).toBe(
-            'Trip seal: $ {amount}'
+            'One liter for Carpoolear: $ {amount}'
         );
         expect(messages.en.tripContributionBreakdownSelladoBonificado).toBe(
             'Waived'
@@ -82,6 +88,12 @@ describe('trip contribution breakdown labels', () => {
         );
         expect(messages.en.tripContributionBreakdownPerPerson).toBe(
             'Cost per person: $ {total} / {count} = $ {amount}'
+        );
+        expect(messages.en.tripContributionBreakdownFuel).toBe(
+            '{liters} liters of premium fuel'
+        );
+        expect(messages.en.tripContributionBreakdownTollsLabel).toBe(
+            'Tolls ({percent}%)'
         );
     });
 });

@@ -7,6 +7,16 @@
             {{ $t('tripCreationStepContributionSubtitle') }}
         </p>
 
+        <UnLitroInfoCard
+            v-if="showUnLitroCard"
+            :charged="selladoCharged"
+            :club-member-exempt="selladoClubExempt"
+            :complimentary="selladoComplimentary"
+            :bonificado="selladoBonificado"
+            :remaining-free-trips="remainingFreeTrips"
+            :free-trips-amount="freeTripsAmount"
+        />
+
         <div
             class="trip-contribution-step__amount"
             :class="{ 'has-error': Boolean(priceError) }"
@@ -77,23 +87,106 @@
                 class="trip-contribution-step__important-body"
                 v-html="$t('tripContributionImportantBody')"
             ></div>
+
             <p class="trip-contribution-step__important-explainer">
-                {{ $t('tripContributionDivisionExplainerPrefix') }}<router-link :to="{ name: 'division_de_gastos' }" target="_blank" rel="noopener noreferrer">{{ $t('tripContributionDivisionExplainerLink') }}</router-link>{{ $t('tripContributionDivisionExplainerSuffix') }}
+                {{ $t('tripContributionDivisionExplainerPrefix') }}<router-link :to="{ name: 'division_de_gastos' }" :target="inAppLinkTarget()" rel="noopener noreferrer">{{ $t('tripContributionDivisionExplainerLink') }}</router-link>{{ $t('tripContributionDivisionExplainerSuffix') }}
             </p>
         </div>
+
+        <div class="trip-contribution-step__pledges">
+            <div
+                class="trip-contribution-step__no-sena"
+                :class="{ 'has-error': Boolean(noCobrarSenaError) }"
+            >
+                <label class="trip-contribution-step__no-sena-row">
+                    <input
+                        type="checkbox"
+                        class="trip-contribution-step__no-sena-input"
+                        data-testid="trip-contribution-no-sena"
+                        :checked="noCobrarSena"
+                        @change="
+                            $emit('update:noCobrarSena', $event.target.checked)
+                        "
+                    />
+                    <strong>{{ $t('meComprometoNoCobrarSena') }}</strong>
+                </label>
+                <span class="error" v-if="noCobrarSenaError">{{
+                    noCobrarSenaError
+                }}</span>
+            </div>
+
+            <div
+                class="trip-contribution-step__no-lucrar"
+                :class="{ 'has-error': Boolean(noLucrarError) }"
+            >
+                <label class="trip-contribution-step__no-lucrar-row">
+                    <input
+                        type="checkbox"
+                        class="trip-contribution-step__no-lucrar-input"
+                        data-testid="trip-contribution-no-lucrar"
+                        :aria-label="$t('meComprometo')"
+                        :checked="noLucrar"
+                        @change="$emit('update:noLucrar', $event.target.checked)"
+                    />
+                    <span>
+                        <strong>{{ $t('meComprometo') }}</strong>
+                        <span class="trip-contribution-step__no-lucrar-lead">
+                            {{ $t('tripReviewNoLucrarLead') }}
+                            <button
+                                type="button"
+                                class="trip-contribution-step__more-info"
+                                @click.prevent="showNoLucrarModal = true"
+                            >
+                                {{ $t('tripReviewMoreInfo') }}
+                            </button>
+                        </span>
+                    </span>
+                </label>
+                <span class="error" v-if="noLucrarError">{{
+                    noLucrarError
+                }}</span>
+            </div>
+        </div>
+
+        <modal
+            v-if="showNoLucrarModal"
+            @close="showNoLucrarModal = false"
+        >
+            <template #header>
+                <h3>{{ $t('tripReviewNoLucrarModalTitle') }}</h3>
+            </template>
+            <template #body>
+                <div
+                    class="trip-contribution-step__modal-body text-left color-black"
+                    v-html="$t('tripReviewNoLucrarModalBody')"
+                ></div>
+            </template>
+            <template #footer>
+                <AppButton variant="secondary" @click="showNoLucrarModal = false">
+                    {{ $t('cerrar') }}
+                </AppButton>
+            </template>
+        </modal>
     </div>
 </template>
 
 <script>
-import { formatContributionDisplayAmount } from '../../utils/tripContributionDisplay.js';
+import { formatPesoIntegerFromCents } from '../../utils/tripContributionDisplay.js';
 import { shouldShowContributionBreakdown } from '../../utils/tripContributionBreakdown.js';
 import TripContributionBreakdown from './TripContributionBreakdown.vue';
+import UnLitroInfoCard from './UnLitroInfoCard.vue';
+import modal from '../Modal';
+import AppButton from '../ui/AppButton.vue';
+import { inAppLinkTarget } from '../../utils/externalLink.js';
 
 export default {
     name: 'trip-contribution-step-panel',
 
     components: {
-        TripContributionBreakdown
+        TripContributionBreakdown,
+        UnLitroInfoCard,
+        modal,
+        AppButton
     },
 
     props: {
@@ -120,22 +213,65 @@ export default {
         priceError: {
             type: String,
             default: ''
+        },
+        showUnLitroCard: {
+            type: Boolean,
+            default: false
+        },
+        selladoCharged: {
+            type: Boolean,
+            default: false
+        },
+        selladoClubExempt: {
+            type: Boolean,
+            default: false
+        },
+        selladoComplimentary: {
+            type: Boolean,
+            default: false
+        },
+        selladoBonificado: {
+            type: Boolean,
+            default: false
+        },
+        remainingFreeTrips: {
+            type: Number,
+            default: 0
+        },
+        freeTripsAmount: {
+            type: Number,
+            default: 0
+        },
+        noCobrarSena: {
+            type: Boolean,
+            default: false
+        },
+        noCobrarSenaError: {
+            type: String,
+            default: ''
+        },
+        noLucrar: {
+            type: Boolean,
+            default: false
+        },
+        noLucrarError: {
+            type: String,
+            default: ''
         }
     },
 
-    emits: ['update:price'],
+    emits: ['update:price', 'update:noCobrarSena', 'update:noLucrar'],
 
     data() {
         return {
-            suggestedExpanded: false
+            suggestedExpanded: false,
+            showNoLucrarModal: false
         };
     },
 
     computed: {
         suggestedAmountLabel() {
-            return formatContributionDisplayAmount(
-                this.recommendedSeatPriceCents
-            );
+            return formatPesoIntegerFromCents(this.recommendedSeatPriceCents);
         },
         showContributionBreakdown() {
             return shouldShowContributionBreakdown(this.config);
@@ -143,6 +279,7 @@ export default {
     },
 
     methods: {
+        inAppLinkTarget,
         toggleSuggested() {
             this.suggestedExpanded = !this.suggestedExpanded;
         }
@@ -282,5 +419,80 @@ export default {
 
 .trip-contribution-step__important-body :deep(strong) {
     font-weight: 700;
+}
+
+.trip-contribution-step__pledges {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.trip-contribution-step__no-sena {
+    margin-top: 0;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background: #eef5fb;
+}
+
+.trip-contribution-step__no-sena.has-error {
+    outline: 1px solid #c0392b;
+}
+
+.trip-contribution-step__no-sena-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    cursor: pointer;
+}
+
+.trip-contribution-step__no-sena-input {
+    margin-top: 0.2rem;
+}
+
+.trip-contribution-step__no-lucrar {
+    margin-top: 0;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background: #eef5fb;
+}
+
+.trip-contribution-step__no-lucrar.has-error {
+    outline: 1px solid #c0392b;
+}
+
+.trip-contribution-step__no-lucrar-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    cursor: pointer;
+}
+
+.trip-contribution-step__no-lucrar-input {
+    margin-top: 0.2rem;
+}
+
+.trip-contribution-step__no-lucrar-lead {
+    display: block;
+    margin-top: 0.25rem;
+    font-weight: 400;
+    line-height: 1.45;
+}
+
+.trip-contribution-step__more-info {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ds-action, #1e5f9e);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+@media (max-width: 767px) {
+    .trip-contribution-step {
+        padding-bottom: calc(var(--app-mobile-footer-offset) + 1rem);
+    }
 }
 </style>

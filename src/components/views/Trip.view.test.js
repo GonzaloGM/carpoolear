@@ -111,7 +111,8 @@ describe('Trip.vue mobile trip-detail stack', () => {
         expect(viewSource).toContain('trip-detail');
         expect(viewSource).toContain('trip-detail__stack');
         expect(viewSource).toContain("$t('tripDetailSection')");
-        expect(viewSource).toContain("$t('tripDetailDriverMessage')");
+        expect(viewSource).toContain('tripDetailDriverMessage');
+        expect(viewSource).toContain('tripDetailPassengerMessage');
         expect(viewSource).toContain("$t('tripDetailConditions')");
         expect(viewSource).toContain("$t('tripDetailJoined')");
     });
@@ -151,16 +152,26 @@ describe('Trip.vue mobile trip-detail stack', () => {
         );
     });
 
-    it('does not include TripShare in the trip-detail stack', () => {
+    it('does not include the legacy TripShare social links in the trip-detail stack', () => {
         const stack = viewSource.match(
             /trip-detail__stack[\s\S]*?trip-route-map/
         )[0];
         expect(stack).not.toContain('<TripShare');
-        expect(stack).not.toContain('trip-detail__share');
         expect(viewSource).not.toMatch(/import TripShare from/);
         expect(stack.indexOf('TripPassengers')).toBeLessThan(
             stack.indexOf('trip-detail__cta')
         );
+    });
+
+    it('places the share button after stats on mobile and below Características on desktop', () => {
+        expect(viewSource).toContain('TripDetailShareButton');
+        expect(viewSource).toMatch(
+            /trip-detail__detalle-stats[\s\S]*TripStats[\s\S]*TripDetailShareButton[\s\S]*v-if="isMobile"/
+        );
+        expect(viewSource).toMatch(
+            /tripDetailConditions[\s\S]*TripData[\s\S]*TripDetailShareButton[\s\S]*v-if="!isMobile"/
+        );
+        expect(viewSource).not.toMatch(/import TripShare from/);
     });
 
     it('does not render the legacy desktop column-tree form row', () => {
@@ -185,7 +196,7 @@ describe('Trip.vue desktop column bands', () => {
         expect(actionsIdx).toBeGreaterThan(-1);
         expect(mapIdx).toBeGreaterThan(actionsIdx);
         expect(stack).toMatch(
-            /trip-detail__actions-grid[\s\S]*trip-detail__lugares-col[\s\S]*trip-detail__seats-pill[\s\S]*trip-detail__joined[\s\S]*TripPassengers[\s\S]*trip-detail__contribucion[\s\S]*TripPrice[\s\S]*trip-detail__cta[\s\S]*TripButtons/
+            /trip-detail__actions-grid[\s\S]*trip-detail__lugares-col[\s\S]*trip-detail__seats-pill[\s\S]*trip-detail__joined[\s\S]*TripPassengers[\s\S]*trip-detail__contribucion[\s\S]*TripPrice[\s\S]*UnLitroInfoCard[\s\S]*trip-detail__cta[\s\S]*TripButtons/
         );
         expect(stack).not.toContain('trip-detail__seats-passengers');
         expect(stack).not.toContain('trip-detail__price-cta');
@@ -225,6 +236,18 @@ describe('Trip.vue desktop column bands', () => {
         );
     });
 
+    it('uses the passenger message label and hides Características on passenger trips', () => {
+        expect(viewSource).toMatch(
+            /trip\.is_passenger\s*\?\s*'tripDetailPassengerMessage'\s*:\s*'tripDetailDriverMessage'/
+        );
+        expect(viewSource).toMatch(
+            /trip-detail__detalle-aside[\s\S]*v-if="!trip\.is_passenger"[\s\S]*tripDetailConditions[\s\S]*TripData[\s\S]*TripDetailShareButton/
+        );
+        expect(viewSource).toMatch(
+            /v-if="isMobile"[\s\S]*tripDetailConditions[\s\S]*TripData v-if="!trip\.is_passenger"|v-if="isMobile"[\s\S]*!trip\.is_passenger[\s\S]*tripDetailConditions/
+        );
+    });
+
     it('keeps mobile condiciones with price; desktop puts TripData in DETALLE aside and TripPrice in the actions grid', () => {
         expect(viewSource).toMatch(
             /v-if="isMobile"[\s\S]*tripDetailConditions[\s\S]*TripPrice[\s\S]*TripData/
@@ -244,5 +267,107 @@ describe('Trip.vue social meta tags', () => {
         expect(viewSource).not.toContain("import { useHead } from '@unhead/vue'");
         expect(viewSource).toMatch(/created\(\)\s*\{[\s\S]*this\.head = injectHead\(\)/);
         expect(viewSource).toMatch(/if \(this\.trip && this\.head\)\s*\{[\s\S]*this\.head\.push\(/);
+    });
+});
+
+describe('Trip.vue Un litro payment banners', () => {
+    it('renders pending, rapipago, failed and published banners from payment state', () => {
+        expect(viewSource).toContain('selladoDetailBannerKind');
+        expect(viewSource).toContain('shouldShowSelladoPublishedBanner');
+        expect(viewSource).toContain("$t('unLitroBannerPending')");
+        expect(viewSource).toContain("$t('unLitroBannerPayAmount'");
+        expect(viewSource).toContain("$t('unLitroBannerRapipago')");
+        expect(viewSource).toContain("$t('unLitroBannerRapipagoAction')");
+        expect(viewSource).toContain("$t('unLitroBannerFailed')");
+        expect(viewSource).toContain("$t('unLitroBannerRetry')");
+        expect(viewSource).toContain("$t('unLitroBannerPublished')");
+        expect(viewSource).toContain('formatPesoIntegerFromCents');
+        expect(viewSource).not.toContain("$t('pagoFallo')");
+        expect(viewSource).not.toContain("$t('pagarSelladoViaje'");
+    });
+
+    it('shows a processing banner after sellado payment return and polls until paid', () => {
+        const pendingIdx = viewSource.indexOf(
+            'selladoBannerKind === \'pending\''
+        );
+        const processingIdx = viewSource.indexOf('showSelladoProcessingBanner');
+        expect(processingIdx).toBeGreaterThan(-1);
+        expect(processingIdx).toBeLessThan(pendingIdx);
+        expect(viewSource).toContain('shouldShowSelladoProcessingBanner');
+        expect(viewSource).toContain("$t('unLitroBannerProcessing')");
+        expect(viewSource).toContain('startSelladoPaymentPoll');
+        expect(viewSource).toContain('5000');
+        expect(viewSource).toContain('stopSelladoPaymentPoll');
+        expect(viewSource).toContain('syncSelladoPaymentFromReturn');
+        expect(viewSource).toContain('syncSelladoPayment');
+        expect(viewSource).toMatch(
+            /if\s*\(\s*this\.showSelladoProcessingBanner\s*\)/
+        );
+    });
+
+    it('opens the Un litro pay modal from Pagar without RapiPago', () => {
+        expect(viewSource).toContain('showUnLitroPayModal');
+        expect(viewSource).toContain('UnLitroPayCard');
+        expect(viewSource).toContain("$t('unLitroPublishTitle')");
+        expect(viewSource).toContain(':qr-enabled="qrEnabled"');
+        expect(viewSource).toContain('isTripCreationPaymentQrEnabled');
+        expect(viewSource).toContain('onPaySellado');
+        expect(viewSource).not.toContain('unLitroPayRapipago');
+    });
+
+    it('opens Un litro explanation from every sellado banner', () => {
+        const cards = viewSource.match(/<UnLitroInfoCard[\s\S]*?\/>/g) || [];
+        expect(cards.length).toBeGreaterThanOrEqual(4);
+        cards
+            .filter((card) => card.includes('link-only'))
+            .forEach((card) => {
+                expect(card).toContain(':free-trips-amount="freeTripsAmount"');
+            });
+    });
+
+    it('shows the next-trip Un litro credit card to the driver of a finished empty paid trip', () => {
+        expect(viewSource).toContain('shouldShowSelladoEmptyTripCreditCard');
+        expect(viewSource).toContain('showSelladoEmptyTripCreditCard');
+        expect(viewSource).toContain('next-trip-complimentary');
+    });
+
+    it('shows Este viaje aporta or Bonificado below contribución when sellado is enabled', () => {
+        expect(viewSource).toContain('unLitroCardKindForTripDetail');
+        expect(viewSource).toContain('tripDetailUnLitroKind');
+        expect(viewSource).toContain(':charged="tripDetailUnLitroKind === \'charged\'"');
+        expect(viewSource).toContain(
+            ':complimentary="tripDetailUnLitroKind === \'complimentary\'"'
+        );
+        expect(viewSource).toContain(
+            ':bonificado="tripDetailUnLitroKind === \'bonificado\'"'
+        );
+        expect(viewSource).toContain('hasComplimentarySellado');
+        expect(viewSource).toContain('selladoViaje');
+        const contribucion = viewSource.match(
+            /class="trip-detail__contribucion">[\s\S]*?<\/div>/
+        )?.[0];
+        expect(contribucion).toBeTruthy();
+        expect(contribucion.indexOf('TripPrice')).toBeLessThan(
+            contribucion.indexOf('UnLitroInfoCard')
+        );
+    });
+
+    it('shows an Un litro needs-payment card to admins without a pay button', () => {
+        expect(viewSource).toContain('shouldShowUnLitroAdminNeedsPaymentCard');
+        expect(viewSource).toContain('shouldShowUnLitroOwnerPaymentBanner');
+        expect(viewSource).toContain("$t('unLitroAdminNeedsPaymentTitle')");
+        expect(viewSource).toContain("$t('unLitroAdminNeedsPaymentBody')");
+        expect(viewSource).toMatch(
+            /showUnLitroOwnerPaymentBanner[\s\S]{0,80}selladoBannerKind === 'pending'/
+        );
+        expect(viewSource).not.toMatch(
+            /v-if="selladoBannerKind === 'pending'"/
+        );
+        const adminCard = viewSource.match(
+            /showUnLitroAdminNeedsPaymentCard[\s\S]*?unLitroAdminNeedsPaymentBody/
+        );
+        expect(adminCard).not.toBeNull();
+        expect(adminCard[0]).not.toContain('onPaySellado');
+        expect(adminCard[0]).not.toContain('unLitroBannerPayAmount');
     });
 });

@@ -3,7 +3,13 @@
         <h3 class="new-trip-wizard__question">
             {{ $t('tripCreationStepLastDetailsTitle') }}
         </h3>
-        <p class="trip-review-step__subtitle label-soft">
+        <p
+            v-if="selladoCharged"
+            class="trip-review-step__subtitle label-soft"
+        >
+            {{ $t('tripCreationStepLastDetailsSubtitleBeforePayment') }}
+        </p>
+        <p v-else class="trip-review-step__subtitle label-soft">
             {{ $t('tripCreationStepLastDetailsSubtitle') }}
         </p>
 
@@ -61,7 +67,7 @@
             </p>
         </section>
 
-        <section class="trip-review-step__section">
+        <section v-if="showSeats" class="trip-review-step__section">
             <div class="trip-review-step__section-header">
                 <h4 class="trip-review-step__section-title">
                     {{ $t('tripReviewSectionSeats') }}
@@ -80,7 +86,10 @@
             </span>
         </section>
 
-        <section v-if="showContribution" class="trip-review-step__section">
+        <section
+            v-if="showContribution"
+            class="trip-review-step__section trip-review-step__section--contribution"
+        >
             <div class="trip-review-step__section-header">
                 <h4 class="trip-review-step__section-title">
                     {{ $t('tripReviewSectionContribution') }}
@@ -95,11 +104,50 @@
             </div>
             <p class="trip-review-step__price">${{ formattedPrice }}</p>
             <p class="trip-review-step__price-caption label-soft">
-                {{ $t('tripReviewContributionPerPerson') }}
+                {{ contributionCaption }}
             </p>
         </section>
 
-        <section class="trip-review-step__section">
+        <section
+            v-if="showUnLitroCard"
+            class="trip-review-step__section trip-review-step__section--un-litro"
+        >
+            <div class="trip-review-step__section-header">
+                <h4 class="trip-review-step__section-title">
+                    {{ $t('unLitroSectionTitle') }}
+                </h4>
+            </div>
+            <div v-if="selladoCharged" class="trip-review-step__un-litro">
+                <p class="trip-review-step__un-litro-amount">
+                    <i class="fa fa-tint" aria-hidden="true"></i>
+                    ${{ formattedSelladoAmount }}
+                </p>
+                <p class="trip-review-step__price-caption label-soft">
+                    {{
+                        $t('unLitroReviewPaidCaption', {
+                            amount: '$' + formattedPrice
+                        })
+                    }}
+                </p>
+                <UnLitroInfoCard
+                    class="trip-review-step__un-litro-card"
+                    :charged="true"
+                    :free-trips-amount="freeTripsAmount"
+                />
+            </div>
+            <UnLitroInfoCard
+                v-else
+                class="trip-review-step__un-litro-card"
+                :charged="selladoCharged"
+                :club-member-exempt="selladoClubExempt"
+                :complimentary="selladoComplimentary"
+                :bonificado="selladoBonificado"
+                :remaining-free-trips="remainingFreeTrips"
+                :free-trips-amount="freeTripsAmount"
+            />
+        </section>
+
+        <section v-if="showPreferences" class="trip-review-step__section">
             <div class="trip-review-step__section-header">
                 <h4 class="trip-review-step__section-title">
                     {{ $t('tripReviewSectionPreferences') }}
@@ -127,8 +175,24 @@
             </div>
         </section>
 
+        <section class="trip-review-step__section">
+            <div class="trip-review-step__section-header">
+                <h4 class="trip-review-step__section-title">
+                    {{ $t('tripReviewSectionDescription') }}
+                </h4>
+                <button
+                    type="button"
+                    class="trip-review-step__edit"
+                    @click="onEdit('description')"
+                >
+                    {{ $t('tripReviewEdit') }}
+                </button>
+            </div>
+            <p class="trip-review-step__description">{{ description }}</p>
+        </section>
+
         <div
-            v-if="showNoLucrar"
+            v-if="showNoLucrarOnReview"
             class="trip-review-step__nolucrar"
             :class="{ 'has-error': Boolean(noLucrarError) }"
         >
@@ -181,12 +245,14 @@
 <script>
 import modal from '../Modal';
 import AppButton from '../ui/AppButton.vue';
+import UnLitroInfoCard from './UnLitroInfoCard.vue';
 import {
     buildTripReviewPreferenceTags,
     formatTripReviewPrice,
     getTripReviewEditStep,
     getTripReviewRoutePoints
 } from '../../utils/tripReviewDisplay.js';
+import { formatPesoIntegerFromCents } from '../../utils/tripContributionDisplay.js';
 
 const PREF_LABEL_KEYS = {
     kids: 'tripReviewPrefKids',
@@ -199,7 +265,8 @@ export default {
 
     components: {
         modal,
-        AppButton
+        AppButton,
+        UnLitroInfoCard
     },
 
     props: {
@@ -210,13 +277,24 @@ export default {
         timeLabel: { type: String, default: '' },
         showVehicle: { type: Boolean, default: false },
         vehicleLabel: { type: String, default: '' },
+        showSeats: { type: Boolean, default: true },
         seatsCount: { type: [Number, String], default: 0 },
         showContribution: { type: Boolean, default: false },
         price: { type: [Number, String], default: '' },
+        showUnLitroCard: { type: Boolean, default: false },
+        selladoCharged: { type: Boolean, default: false },
+        selladoClubExempt: { type: Boolean, default: false },
+        selladoComplimentary: { type: Boolean, default: false },
+        selladoBonificado: { type: Boolean, default: false },
+        selladoAmountCents: { type: Number, default: 0 },
+        remainingFreeTrips: { type: Number, default: 0 },
+        freeTripsAmount: { type: Number, default: 0 },
+        showPreferences: { type: Boolean, default: true },
+        description: { type: String, default: '' },
         allowKids: { type: Boolean, default: false },
         allowSmoking: { type: Boolean, default: false },
         allowAnimals: { type: Boolean, default: false },
-        showNoLucrar: { type: Boolean, default: false },
+        showNoLucrarOnReview: { type: Boolean, default: false },
         noLucrar: { type: Boolean, default: false },
         noLucrarError: { type: String, default: '' }
     },
@@ -240,6 +318,15 @@ export default {
         },
         formattedPrice() {
             return formatTripReviewPrice(this.price);
+        },
+        formattedSelladoAmount() {
+            return formatPesoIntegerFromCents(this.selladoAmountCents);
+        },
+        contributionCaption() {
+            if (this.showUnLitroCard && this.selladoCharged) {
+                return this.$t('unLitroReviewIncludes');
+            }
+            return this.$t('tripReviewContributionPerPerson');
         },
         preferenceTags() {
             return buildTripReviewPreferenceTags({
@@ -290,6 +377,19 @@ export default {
 .trip-review-step__section {
     padding: 1rem 0;
     border-bottom: 1px solid #e8e8e8;
+}
+
+.trip-review-step__section--contribution {
+    padding-bottom: 0.5rem;
+}
+
+.trip-review-step__section--un-litro {
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+}
+
+.trip-review-step__price-caption {
+    margin: 0.2rem 0 0;
 }
 
 .trip-review-step__section-header {
@@ -398,8 +498,25 @@ export default {
     color: #22211f;
 }
 
-.trip-review-step__price-caption {
-    margin: 0.15rem 0 0;
+.trip-review-step__un-litro-amount {
+    margin: 0 0 0.15rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #22211f;
+}
+
+.trip-review-step__un-litro-amount .fa {
+    margin-right: 0.4rem;
+    color: var(--ds-action, #1e5f9e);
+}
+
+.trip-review-step__un-litro-card {
+    margin-top: 0.15rem;
+    margin-bottom: 0;
+}
+
+.trip-review-step__section--un-litro :deep(.un-litro-card) {
+    margin-bottom: 0;
 }
 
 .trip-review-step__pref-tags {
@@ -417,6 +534,14 @@ export default {
     color: #404040;
     font-size: 0.85rem;
     font-weight: 600;
+}
+
+.trip-review-step__description {
+    margin: 0;
+    color: #22211f;
+    font-weight: 500;
+    line-height: 1.45;
+    white-space: pre-wrap;
 }
 
 .trip-review-step__nolucrar {

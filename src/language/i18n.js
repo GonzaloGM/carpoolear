@@ -6,6 +6,8 @@ const messages = {
         ocultarContrasena: 'Ocultar contraseña',
         documento: 'Número de documento',
         numeroDniOPasaporte: 'Número de DNI o Pasaporte',
+        tipoDocumento: 'Tipo de documento',
+        pasaporte: 'Pasaporte',
         doc: 'DNI',
         soporte: 'Mesa de ayuda',
         navegacionAdministracion: 'Navegacion de administracion',
@@ -88,6 +90,7 @@ const messages = {
         filtroTicketsTodasPrioridades: 'Todas las prioridades',
         filtroTicketsRequiereRespuesta: 'Requiere respuesta del equipo',
         filtroTicketsAbiertos: 'Solo tickets abiertos',
+        filtroTicketsAsignadosAMi: 'Tickets asignados a mí',
         ticketsVerificacionCuenta: 'Tickets verificación',
         asignarmeTicket: 'Asignarme ticket',
         desasignarmeTicket: 'Desasignarme ticket',
@@ -97,8 +100,15 @@ const messages = {
         errorAsignandoTicket: 'No se pudo asignar el ticket',
         errorDesasignandoTicket: 'No se pudo desasignar el ticket',
         ticketAsignadoAOtroAdmin: 'Este ticket está asignado a {name}. No podés responder hasta que se desasigne.',
+        confirmarReasignarmeTicket:
+            'Este ticket está asignado a {name}, ¿seguro que querés sacarle la asignación y asignártelo a vos mismo?',
         maximo3Imagenes: 'Máximo 3 imágenes por ticket o respuesta',
+        maximoImagenesTicket: 'Máximo {count} imágenes por ticket o respuesta',
         adjuntarImagenes: 'Adjuntar imágenes',
+        quitarImagenAdjunta: 'Quitar imagen de la lista',
+        ticketAdjuntosLimiteAlcanzado: 'Ya adjuntaste el máximo de {max} imágenes.',
+        ticketAdjuntosSoloSeAgregaron:
+            'Solo se agregaron {added} imagen(es); el máximo es {max}.',
         ticketTypeBug: 'Reporte de error',
         ticketTypeContact: 'Contacto',
         ticketTypeSuggestion: 'Sugerencia',
@@ -107,6 +117,18 @@ const messages = {
         ticketTypeAccountRecovery: 'Recuperación de cuenta/Cuenta duplicada',
         ticketTypeExcessContribution: 'Exceso de contribución',
         crearTicketSoporte: 'Crear ticket de mesa de ayuda',
+        excessContributionTemplatedTicketButton: 'Crear ticket con plantilla',
+        excessContributionTicketTemplateFirst: '1er falta',
+        excessContributionTicketTemplateSecond: '2da falta',
+        excessContributionTicketTemplateThird: '3er falta',
+        excessContributionTicketAlreadyExists:
+            'Este viaje ya tiene un ticket de exceso de contribución',
+        excessContributionTicketView: 'Ver ticket de exceso de contribución',
+        confirmarSuspenderUsuarioExcesoContribucion:
+            '¿Estás seguro que querés suspender al usuario? Esto será inmediato y esconderá sus viajes pendientes, si los tiene.',
+        excessContributionSuspendForbidden:
+            'No tenés permiso para suspender usuarios al crear este ticket.',
+        ticketCreadoCorrectamente: 'Ticket creado correctamente.',
         adminUsuarioTieneTicketsSoporte: 'Este usuario tiene {count} ticket(s) de soporte asociado(s).',
         adminUsuarioVerTicketsSoporte: 'Ver tickets de soporte ({count})',
         crearNuevoTicketMesaAyuda: 'Crear nuevo ticket de mesa de ayuda',
@@ -117,6 +139,33 @@ const messages = {
         changelogModalOk: 'OK',
         changelogModalViewPrevious: 'Ver cambios anteriores',
         adminNavChangelog: 'Changelog',
+        adminNavReporteIngresos: 'Reporte ingresos',
+        adminIrTitulo: 'Reporte ingresos',
+        adminIrIntro:
+            'Ingresos cobrados en el período. El total Carpoolear descuenta el 10% de STS en un litro, donaciones y club.',
+        adminIrFiltros: 'Filtros del reporte',
+        adminIrDesde: 'Desde',
+        adminIrHasta: 'Hasta',
+        adminIrPresetEsteMes: 'Este mes',
+        adminIrPresetMesPasado: 'Mes pasado',
+        adminIrCargando: 'Cargando reporte…',
+        adminIrErrorCarga: 'No se pudo cargar el reporte.',
+        adminIrReintentar: 'Reintentar',
+        adminIrSinDatos: 'No hay datos para el período seleccionado.',
+        adminIrColumnLine: 'Línea',
+        adminIrColumnCount: 'Cantidad',
+        adminIrColumnAmount: 'Monto',
+        adminIrColumnNote: 'Nota',
+        adminIrLine_un_litro_sellado: 'Un litro para Carpoolear - bruto',
+        adminIrLine_un_litro_sellado_carpoolear: 'Un litro para Carpoolear - neto',
+        adminIrLine_donation_once: 'Donación única - bruto',
+        adminIrLine_donation_once_carpoolear: 'Donación única - neto',
+        adminIrLine_club_carpoolear: 'Club Carpoolear - bruto',
+        adminIrLine_club_carpoolear_neto: 'Club Carpoolear - neto',
+        adminIrLine_manual_identity_gross: 'Verificación manual - bruto',
+        adminIrLine_manual_identity_carpoolear: 'Verificación manual - neto',
+        adminIrLine_TOTAL_gross_collected: 'Total bruto cobrado',
+        adminIrLine_TOTAL_carpoolear_earnings: 'Total ingresos Carpoolear',
         changelogVersion: 'Versión',
         changelogContenido: 'Contenido',
         changelogVersionAyuda: 'Usá semver (ej. 3.2.3). Debe coincidir con la versión de la app para mostrarse una vez.',
@@ -189,12 +238,14 @@ const messages = {
         registrarme: 'Registrarme',
         hola: 'Hola',
         bienvenidoACarpoolear:
-            '!! Bienvenido a Carpoolear, para comenzar a subirte a viajes y crear tus propios viajes, debes terminar de completar tu perfil.',
+            'Bienvenido a Carpoolear, para comenzar a subirte a viajes y crear tus propios viajes, debes terminar de completar tu perfil.',
         completaTu: 'Completa tu',
-        imagenPerfil: 'imagen de perfil',
+        imagenPerfil: 'foto real de perfil',
         yTu: 'y tu',
         descripcion: 'descripción',
         comenzarViajar: 'para comenzar a viajar.',
+        completaPerfilModalTitulo: '¡Bienvenido a Carpoolear!',
+        completaPerfilModalCta: 'Entendido',
         incentivoFoto:
             'Generá confianza con el resto de la comunidad carpoolear, usá una foto tuya y contales un poco acerca de vos. Con eso aumentás tus chances de que alguien quiera compartir viaje con vos... es verdad, llevar torta para compartir también ayuda mucho :D',
         nombreYapellido: 'Nombre y apellido',
@@ -216,6 +267,8 @@ const messages = {
         tildaOpcionDatosVisibles:
             'Seleccioná esta opción y guardá los cambios si quieres que estos datos sean visibles para cualquier usuario que acceda tu perfil. Sino estos datos solo serán visibles para los pasajeros que confirmes en tu viaje, o para el conductor del viaje al que te subas y te confirme.',
         datosVisiblesCheck: 'Datos públicos',
+        mostrarMiembroClubCarpoolear: 'Mostrar que soy miembro del Club Carpoolear',
+        quieroSumarmeClubCarpoolear: 'Quiero sumarme al Club Carpoolear',
         notificacionesPorCorreo:
             'Recibir notificaciones por correo electrónico.',
         cambiarPassword: 'Cambiar contraseña',
@@ -251,6 +304,8 @@ const messages = {
         liveLocationCopySuccess: 'Enlace copiado',
         liveLocationStopSharing: 'Detener ubicación en tiempo real',
         liveLocationPermissionDenied: 'No pudimos acceder a tu ubicación. Revisá los permisos del dispositivo.',
+        liveLocationGpsUnavailable:
+            'No disponible en este dispositivo por falta de GPS',
         liveLocationBackgroundTitle: 'Carpoolear',
         liveLocationBackgroundMessage: 'Compartiendo tu ubicación en tiempo real.',
         liveLocationWaitingForPosition: 'Esperando la ubicación...',
@@ -304,6 +359,10 @@ const messages = {
         comoConductor: 'Como conductor',
         comoPasajero: 'Como pasajero',
         meComprometo: 'Me comprometo a no lucrar con el viaje',
+        meComprometoNoCobrarSena:
+            'Me comprometo a no cobrar seña a los pasajeros',
+        teComprometesANoCobrarSena:
+            'Debes indicar que te comprometes a no cobrar seña a los pasajeros.',
         meComprometoLucroTooltip:
             'Al pedir una contribución por encima de la máxima, es posible que el viaje sea considerado con fin de lucro y por lo tanto un transporte ilegal de pasajeros, pudiendo ser invalidado el seguro particular automotor y la cobertura contra  terceros asociada. Tengamos un buen viaje cuidándonos entre todos :D',
         viajeColaborativoLead: 'Este es un viaje colaborativo.',
@@ -405,7 +464,7 @@ const messages = {
         passwordNoCoincide: 'Password no coincide',
         passwordActualizadaCorrectamente: 'Contraseña actualizada correctamente',
         perfilActualizadoCorrectamente: 'Perfil actualizado correctamente.',
-        debesImagenPerfil: 'Debes cargar una imagen de perfil.',
+        debesImagenPerfil: 'Debes cargar una foto real de perfil.',
         errorDatos: 'No se pudo grabar los datos. Intente de nuevo',
         nroDocYaRegistrado:
             'Ya existe un usuario registrado con este número de documento.',
@@ -525,6 +584,10 @@ const messages = {
         miembroHaceUnDia: 'Miembro hace 1 día',
         usuarioVerificado: 'Usuario verificado',
         sobreMi: 'Sobre mí',
+        miembroClubCarpoolearTitulo: 'Integrante del Club Carpoolear',
+        miembroClubCarpoolearSub:
+            'Esta persona ayuda a mantener a Carpoolear andando :) {link}',
+        miembroClubCarpoolearQueEsEsto: '¿Qué es esto?',
         identidadVerificadaTitulo: 'Identidad verificada',
         identidadVerificadaSub: 'Verificó su DNI con Carpoolear',
         identidadNoVerificadaTitulo: 'Identidad no verificada',
@@ -639,6 +702,86 @@ const messages = {
         tripContributionSuggested: 'Contribución promedio: $ {amount}',
         tripContributionHowCalculated:
             '¿Cómo se calcula la contribución promedio?',
+        unLitroName: 'Un litro para Carpoolear',
+        unLitroWhatIsThis: '>> Conocé todos los detalles <<',
+        unLitroAppliesTitle: 'Este viaje aporta Un litro para Carpoolear',
+        unLitroAppliesBody:
+            'Es un aporte básico por viaje que ayuda a mantener y mejorar Carpoolear. Equivale a 1L de nafta y se suma a los gastos de combustible y peaje. Lo aporta quien conduce al crear el viaje y lo reparte por asiento junto a los otros gastos. Si no se sube nadie, el aporte se guarda para el próximo viaje.',
+        unLitroClubMemberPromo:
+            'Si sos parte del Club Carpoolear, no aportás 1L para Carpoolear, ¡sumate!',
+        unLitroClubExemptTitle:
+            'Por ser parte del Club Carpoolear no aportás Un litro para Carpoolear',
+        unLitroClubExemptThanks: '¡Gracias por ser parte del Club Carpoolear!',
+        unLitroPageClubMemberThanks: '¡Gracias por aportar!',
+        unLitroBonificadoBadge: 'Bonificado',
+        unLitroBonificadoTitle: 'Este viaje es bonificado',
+        unLitroBonificadoRemainingSingular:
+            'Te queda {remaining} viaje sin Un litro para Carpoolear. Después se suma 1 litro al costo del viaje.',
+        unLitroBonificadoRemainingPlural:
+            'Te quedan {remaining} viajes sin Un litro para Carpoolear. Después se suma 1 litro al costo del viaje.',
+        unLitroComplimentaryCreateTitle: 'Esta vez invita Carpoolear.',
+        unLitroComplimentaryCreateBody:
+            'Tuviste un viaje donde aportaste 1L para Carpoolear y no pudiste compartir el gasto, por lo que en este viaje que deberías aportarlo, te lo bonificamos. Gracias por aportar a que Carpoolear siga funcionando y gracias por compartir tus viajes :)',
+        unLitroComplimentaryNextTripTitle: 'El próximo viaje invita Carpoolear.',
+        unLitroComplimentaryNextTripBody:
+            'En este viaje aportaste 1L para Carpoolear y no pudiste compartir el gasto, por lo que en el próximo viaje que deberías aportarlo, te lo bonificamos. Gracias por aportar a que Carpoolear siga funcionando y gracias por compartir tus viajes :)',
+        unLitroModalTitle: '¿Qué es Un litro para Carpoolear?',
+        unLitroModalBody1:
+            'Carpoolear es un proyecto sin fines de lucro que se sostiene con trabajo voluntario. En algunos trayectos (por ahora Rosario ↔ Buenos Aires), al crear un viaje se suma 1 litro de nafta a los gastos, y ese litro va para Carpoolear.',
+        unLitroModalBody2:
+            'Ese litro ayuda a mantener la plataforma, la mesa de ayuda y las mejoras.',
+        unLitroModalBody3:
+            'Lo aporta quien conduce al publicar el viaje, y se reparte entre todos los que viajan, como si fuera un peaje.',
+        unLitroModalBody4:
+            'Tenés {freeTrips} viajes bonificados para probar la plataforma. Después, cada viaje en estos trayectos suma el litro.',
+        unLitroReviewIncludes:
+            'Contribución por persona · incluye Un litro para Carpoolear',
+        unLitroReviewPaidCaption:
+            'Lo aportás al publicar. Ya está incluido en los {amount} por persona.',
+        unLitroSectionTitle: 'Un litro para Carpoolear',
+        tripCreationContinueToPayment: 'Continuar al aporte',
+        tripCreationStepLastDetailsSubtitleBeforePayment:
+            'Antes de continuar, chequeá que esté todo bien.',
+        unLitroPublishTitle: 'Publicá tu viaje',
+        unLitroPendingPaymentBadge: 'Pendiente de aporte',
+        unLitroTripCreatedHidden:
+            'Tu viaje ya está creado, pero solo lo ves vos. Se publica apenas se acredite el aporte.',
+        unLitroChooseHowToPay: 'Elegí cómo aportar',
+        unLitroPayMercadoPago: 'Mercado Pago',
+        unLitroPayMercadoPagoHint: 'Con tu cuenta o tarjeta',
+        unLitroPayQr: 'Código QR',
+        unLitroPayQrHint: 'Escanealo desde tu app de pagos',
+        unLitroPayOneLiter: 'Aportar 1L para Carpoolear',
+        unLitroPayLater: 'Aportar después',
+        unLitroBannerPending:
+            'Tu viaje todavía no es visible. Aportá Un litro para Carpoolear para publicarlo.',
+        unLitroBannerProcessing:
+            'El aporte se está procesando, pronto estará listo y el viaje será público.',
+        unLitroBannerPayAmount: 'Aportar {amount}',
+        unLitroBannerRapipago:
+            'Tu viaje se publica cuando aportes en RapiPago. Te avisamos apenas se acredite.',
+        unLitroBannerRapipagoAction: 'Ver código',
+        unLitroBannerFailed:
+            'No pudimos procesar el aporte. Tu viaje sigue sin publicarse. Probá de nuevo.',
+        unLitroBannerRetry: 'Reintentar',
+        unLitroBannerPublished:
+            'Aporte acreditado. Tu viaje ya es visible para toda la comunidad. Gracias por sumar Un litro para Carpoolear.',
+        unLitroAdminNeedsPaymentTitle:
+            'Este viaje necesita el aporte de Un litro para Carpoolear',
+        unLitroAdminNeedsPaymentBody:
+            'Todavía no es visible para el resto de las personas. Se publica cuando se acredite el aporte.',
+        tripContributionBreakdownFuel: '{liters} litros de combustible premium',
+        tripContributionBreakdownTollsLabel: 'Peajes ({percent}%)',
+        tripContributionBreakdownTripTotal: 'Total del viaje',
+        tripContributionBreakdownOccupantsSplit:
+            'Entre {count} personas (vos incluido)',
+        tripContributionBreakdownPerPersonLabel: 'Por persona',
+        tripContributionHowCalculatedExplainer:
+            'La contribución promedio se calcula en función del recorrido, los peajes, Un litro para Carpoolear y el consumo de combustible, tomando como referencia un vehículo promedio con un consumo de 8 L cada 100 km en ruta.',
+        tripContributionHowCalculatedExplainerWithoutUnLitro:
+            'La contribución promedio se calcula en función del recorrido, los peajes y el consumo de combustible, tomando como referencia un vehículo promedio con un consumo de 8 L cada 100 km en ruta.',
+        tripContributionTankTip:
+            'Si tenés dudas sobre el consumo real de tu vehículo, la forma más precisa de calcularlo es llenar el tanque antes de salir y volver a llenarlo al llegar: la diferencia entre ambas cargas corresponde al combustible utilizado durante el viaje.',
         tripContributionBreakdownFuelLiter:
             'Costo de 1L de nafta: $ {amount}',
         tripContributionBreakdownLiters:
@@ -649,7 +792,7 @@ const messages = {
             'Costo de nafta para trayecto: $ {pricePerLiter} x {liters}L = $ {amount}',
         tripContributionBreakdownTolls:
             'Estimación de peajes: $ {amount} ({percent}%)',
-        tripContributionBreakdownSellado: 'Sellado de viaje: $ {amount}',
+        tripContributionBreakdownSellado: 'Un litro para Carpoolear: $ {amount}',
         tripContributionBreakdownSelladoBonificado: 'Bonificado',
         tripContributionBreakdownTotal: 'Total: $ {fuel} + $ {tolls}',
         tripContributionBreakdownTotalWithSellado:
@@ -668,6 +811,7 @@ const messages = {
             'cómo se calcula la contribución por persona',
         tripContributionDivisionExplainerSuffix: ' para cada viaje.',
         tripCreationStepDescriptionQuestion: 'Preferencias y detalles',
+        tripCreationStepDescriptionQuestionPassenger: 'Detalles del viaje',
         tripCreationStepLastDetailsTitle: 'Revisá tu viaje',
         tripCreationStepLastDetailsSubtitle:
             'Antes de publicarlo, chequeá que esté todo bien.',
@@ -679,12 +823,14 @@ const messages = {
         tripPrefFriendsHelper:
             'Tus amigos de Carpoolear reservan sin que tengas que aprobar cada pedido.',
         tripPrefCommentsSection: 'Comentarios para los pasajeros',
+        tripPrefCommentsSectionPassenger: 'Comentarios para los conductores',
         tripReviewEdit: 'Editar',
         tripReviewSectionRoute: 'Recorrido',
         tripReviewSectionVehicle: 'Vehículo',
         tripReviewSectionSeats: 'Lugares disponibles',
         tripReviewSectionContribution: 'Aporte',
         tripReviewSectionPreferences: 'Preferencias',
+        tripReviewSectionDescription: 'Descripción',
         tripReviewSeatsCount: '{count} lugares',
         tripReviewContributionPerPerson: 'Contribución por persona',
         tripReviewPrefKids: 'Infancias',
@@ -705,6 +851,7 @@ const messages = {
         tripCreationStepLabelCar: 'Auto',
         tripCreationStepLabelSeats: 'Asientos',
         tripCreationStepLabelDescription: 'Preferencias',
+        tripCreationStepLabelDescriptionPassenger: 'Detalles',
         tripCreationStepLabelLastDetails: 'Revisar',
         tripCreationSuccessTitle: 'Viaje creado',
         tripCreationSuccessAllSet: '¡Todo listo!',
@@ -721,8 +868,17 @@ const messages = {
         tripCreationOr: 'o',
         tripCreationChooseTemplateTitle: 'Elegir plantilla de viaje',
         tripCreationChooseTemplatePlaceholder: 'Seleccionar plantilla',
+        tripContributionExcessModalTitle: 'Posible exceso de contribución',
+        tripContributionExcessModalBodyWarning:
+            'Detectamos un posible exceso de contribución. Te comentamos que está prohibido pedir una contribución mayor a la máxima estipulada, y de ser así, resultará en una suspensión de la cuenta.',
+        tripContributionExcessModalBodyApology:
+            'Si no es así, te pedimos disculpas, es un checkeo automático que puede fallar.',
+        tripContributionExcessModalBodyThanks: 'Muchas gracias por hacer Carpoolear más justo.',
+        tripContributionExcessModalConfirm: 'Entendido',
         tripCreationReplaceTemplateLabel: 'Elegí una plantilla para reemplazarla',
         tripCreationRouteDetails: 'Detalles del recorrido',
+        tripCreationRouteAlternativesHint:
+            'Tocá otra ruta en el mapa para elegirla.',
         tripCreationTotalPeopleLabel:
             'Personas que viajan en total (contándote)',
         tripCreationIncompleteTitle: 'Tenés un viaje incompleto',
@@ -740,6 +896,7 @@ const messages = {
         cerrarSesion: 'Cerrar sesión',
         pedidosDeEliminacionDeCuenta: 'Pedidos de eliminación de cuenta',
         invitarAmigos: 'Invitar a amistades',
+        invitar: 'Invitar',
         recibirAlertasViajeAmigo: 'Recibir alertas de viaje de {name}',
         detenerAlertasViajeAmigo:
             'No recibir más alertas de viaje de {name}',
@@ -755,7 +912,7 @@ const messages = {
         invitarATodosMisAmigos: 'Invitar a todas mis amistades',
         invitarAmigosAlViaje: 'Invitar amistades al viaje',
         invitarAmigosSelladoPendiente:
-            'Una vez que pagues el sellado vas a poder invitar a tus amistades',
+            'Una vez que aportes Un litro para Carpoolear vas a poder invitar a tus amistades',
         viajesDeMisAmigos: 'Viajes de mis amistades',
         otrosViajes: 'Otros viajes',
         tenesInvitacionesAmigosClickParaVerlas:
@@ -775,6 +932,7 @@ const messages = {
         idioma: 'Idioma',
         preguntasFrecuentes: 'Preguntas frecuentes',
         divisionDeGastos: 'División de gastos',
+        unLitroParaCarpoolear: 'Un litro para Carpoolear',
         debug: 'Debug',
         debugMode: 'Modo debug',
         debugModeOn: 'Activado',
@@ -813,14 +971,14 @@ const messages = {
             'Podés verificar tu cuenta de dos maneras:',
         identidadModalUnaOpcion:
             'Podés verificar tu cuenta de la siguiente manera:',
-        identidadModalAutoTitulo: 'Verificación automática',
+        identidadModalAutoTitulo: 'Verificación Automática',
         identidadModalAutoCostoEtiqueta: 'gratis',
         identidadModalAutoMp: 'Si tenés cuenta de Mercado Pago',
         identidadModalAutoGratis: 'Sin costo',
         identidadModalAutoInmediata: 'Verificación inmediata',
         identidadModalAutoPuedeEliminarMp:
-            'Luego de verificar, podés eliminar la integración con MP',
-        identidadModalManualTitulo: 'Verificación manual',
+            'Luego de verificar, podés eliminar la integración con MP.',
+        identidadModalManualTitulo: 'Verificación Manual',
         identidadModalManualCostoEtiqueta: 'con costo',
         identidadModalManualEquipo: 'Revisada por el equipo Carpoolear',
         identidadModalManualCosto: 'Tiene costo',
@@ -847,7 +1005,7 @@ const messages = {
         identityValidationPageIntro:
             'Para una comunidad Carpoolear más segura, tenés que verificar tu cuenta.',
         identityValidationPageSummary:
-            'Una persona, una cuenta. Sin perfiles falsos. ',
+            'Una persona, una cuenta. Sin perfiles falsos.',
         identityValidationPageLearnMoreLink: 'Conocé todos los detalles',
         identityValidationPageTwoOptions: 'Tenés dos opciones para hacerlo:',
         identityValidationPageIntroEstoPermite: 'Esto permite',
@@ -866,22 +1024,27 @@ const messages = {
             'podés editarlo acá',
         identityValidationMercadoPagoOwnershipWarningSuffix: '.',
         identityValidationMpConfirmLead:
-            'Antes de realizar la verificación, asegurate que el titular de la cuenta logueada en Mercado Pago coincida con el de Carpoolear.',
+            'Antes de avanzar con la verificación, tenés que cumplir con las siguientes condiciones:',
+        identityValidationMpConfirmConditionSession:
+            'Tener abierta la sesión de tu cuenta de Mercado Pago en el navegador de este dispositivo.',
         identityValidationMpConfirmName:
-            'El nombre completo debe coincidir en Carpoolear y Mercado Pago.',
+            'El nombre completo y DNI debe coincidir en Carpoolear y Mercado Pago.',
+        identityValidationMpConfirmHelpPrefix:
+            '¿Necesitás ayuda para poder terminar tu verificación contra Mercado Pago? ',
+        identityValidationMpConfirmHelpLink: 'Generá un ticket',
         identityValidationMpConfirmContinue: 'Continuar con la verificación',
         identityValidationMpConfirmEditProfile: 'Editar mis datos de Carpoolear',
         identityValidationAutoCardDesc:
-            'Sólo si tenés cuenta de Mercado Pago. El sistema contrasta los datos con RENAPER.',
+            'El sistema verifica tus datos con RENAPER a través de Mercado Pago. Si la verificación falla por datos incorrectos o un inconveniente técnico, contactá a la Mesa de Ayuda de Carpoolear. Si no podemos resolverlo, vas a tener que realizar la verificación manual.',
         identityValidationManualCardDesc:
-            '¿No tenés Mercado Pago? Subí tu documentación y la revisamos.',
+            'Subí tu documentación y la revisamos.',
         identityValidationAutoBadgeFree: 'Gratis',
-        identityValidationAutoBadgeInstant: 'Al instante',
+        identityValidationAutoBadgeInstant: 'Sin demora',
         identityValidationManualBadgeTime: 'Hasta 48hs.',
         identityValidationCostLine: 'Costo: {cost}',
         identityValidationTimeLine:
             'Tiempo de verificación: hasta 48 hs hábiles',
-        solicitarVerificacionManual: 'Solicitar verificación manual',
+        solicitarVerificacionManual: 'Solicitar Verificación Manual',
         validadoEl: 'Verificado el',
         validarConMercadoPago: 'Verificar con Mercado Pago',
         validarConMercadoPagoDesc:
@@ -974,14 +1137,16 @@ const messages = {
         identityValidationRejectionSupportWarningDniMismatchTail:
             ' así te ayudamos a resolverlo.',
         identityValidationRejectionSupportWarningBothMismatch:
-            'Parece que no coincide tu nombre ni DNI, revisá si usaste una cuenta de Mercado Pago del mismo titular que la de Carpoolear. Si necesitás modificar tu nombre y/o DNI de tu cuenta Carpoolear podes hacerlo editando tu perfil. Si tenés cuenta duplicada en Carpoolear, creá un ticket de Mesa de Ayuda así te ayudamos a normalizar tu cuenta y puedas terminar el proceso de verificación.',
+            'Parece que no coincide tu nombre ni DNI, revisá si usaste una cuenta de Mercado Pago del mismo titular que la de Carpoolear. Si necesitás modificar tu nombre y/o DNI de tu cuenta Carpoolear podes hacerlo editando tu perfil. ¿Te sigue fallando la verificación? Creá un ticket de Mesa de Ayuda así revisamos tu problema.',
         identityValidationRejectionSupportWarningBothMismatchParagraph1:
             'Parece que no coincide tu nombre ni DNI, revisá si usaste una cuenta de Mercado Pago del mismo titular que la de Carpoolear.',
         identityValidationRejectionSupportWarningBothMismatchParagraph2Lead:
-            'Si necesitás modificar tu nombre y/o DNI de tu cuenta Carpoolear podes hacerlo editando tu perfil. Si tenés cuenta duplicada en Carpoolear, ',
+            'Si necesitás modificar tu nombre y/o DNI de tu cuenta Carpoolear podes hacerlo editando tu perfil. ¿Te sigue fallando la verificación? ',
         identityValidationRejectionSupportWarningBothMismatchParagraph2Tail:
-            ' así te ayudamos a normalizar tu cuenta y puedas terminar el proceso de verificación.',
+            ' así revisamos tu problema.',
         identityValidationMismatchSupportTicketCta: 'creá un ticket de Mesa de Ayuda',
+        identityValidationMismatchSupportTicketCtaBothMismatch:
+            'Creá un ticket de Mesa de Ayuda',
         identityValidationRejectionReasonLabel: 'Razón de rechazo',
         identityValidationAdminReviewNoteLabelApproved: 'Mensaje del equipo',
         identityValidationAdminReviewNoteLabelPending: 'Mensaje del equipo',
@@ -1002,6 +1167,10 @@ const messages = {
         comoHacerPagoQRComputadoraLink: 'www.carpoolear.com.ar/app',
         comoHacerPagoQRComputadoraSuffix:
             ' desde un navegador. Luego vas a la verificación de cuenta y apretás para generar pago con el QR. Ahora escanealo con tu celular desde cualquier billetera virtual.',
+        comoHacerPagoQRComputadoraSuffixAportar:
+            ' desde un navegador. Luego vas a Aportar y apretás para generar pago con el QR. Ahora escanealo con tu celular desde cualquier billetera virtual.',
+        comoHacerPagoQRComputadoraSuffixUnLitro:
+            ' desde un navegador. Luego vas a tu viaje y apretás para generar el aporte con el QR. Ahora escanealo con tu celular desde cualquier billetera virtual.',
         manualValidationPayIntro1:
             'Primero deberás realizar el pago de la verificación manual, que tiene un costo de {cost}.',
         manualValidationPayIntro2:
@@ -1184,7 +1353,6 @@ const messages = {
         ingresaConCuenta: 'Ingresá con Email',
         debeActivarCuenta:
             'Para ingresar debes activar tu cuenta, te hemos enviado un link de activación a tu email para que puedas activar tu cuenta.',
-        instalar: 'Instalar',
         donar: 'Aportar',
         donarEnSafari: 'Conocer más',
         ingresar: 'Ingresar',
@@ -1205,6 +1373,8 @@ const messages = {
         alIngresarFace: 'Al ingresar con Facebook estas aceptando nuestros',
         usuarioBanneado:
             'Tu cuenta se encuentra desactivada por el equipo de Carpoolear. Ponte en contacto con nosotros a {adminEmail} para solucionar el inconveniente.',
+        cuentaDesactivadaMesaAyuda:
+            'Tu cuenta se encuentra desactivada por el equipo de Carpoolear. Revisá tus mensajes en Mesa de ayuda para ver la razón y comunicarte con el equipo de Carpoolear.',
         paraIngresarCuenta:
             'Esta cuenta no se encuentra confirmada. Debes activarla desde tu correo, busca en tu bandeja de entrada/spam por un correo nuestro. Sino encuentras el correo ponte en contacto con nosotros a {adminEmail}',
         emailOContra: 'Email o password incorrecto.',
@@ -1288,6 +1458,9 @@ const messages = {
         referenciasDescripcion:
             'Las referencias son recomendaciones de la persona, no por un viaje en particular dentro de Carpoolear',
         buscar: 'Buscar',
+        limpiarFiltros: 'Limpiar filtros',
+        buscarNombreOId: 'Nombre o ID',
+        buscarMpRechazoPlaceholder: 'Nombre, email, DNI o ID',
         opcional: 'opcional',
         pagoPendiente: 'Pago pendiente',
         pagoPendienteParaConfirmar: 'para confirmar',
@@ -1304,6 +1477,67 @@ const messages = {
         elegiPropiaAventura: 'Elegí tu propia aventura',
         conoceMasDonar: 'Conocé más sobre aportes',
         continuarSinDonar: 'Continuar sin aportar',
+        donationAfterRatingHeroTitlePrimary: 'Tu aporte',
+        donationAfterRatingHeroTitleAccent: 'es fundamental',
+        donationAfterRatingMissionLead:
+            'Queremos seguir siendo la mejor comunidad de carpooling de Argentina.',
+        donationAfterRatingMissionBody:
+            'Carpoolear es un proyecto colaborativo sin fines de lucro de la ONG STS Rosario. En ruta desde el 2013, hoy día es la comunidad de Carpooling más grande de Argentina, integrada por más de 450.000 personas y más de 1500 viajes mensuales. Se requiere mucho trabajo, ya no es suficiente sólo con voluntariado. Por eso, es importante tu aporte para poder mantener y mejorar Carpoolear tal como lo venimos haciendo desde que salimos de “Zona de derrumbe” en 2025.',
+        donationAfterRatingJoinPrefix: 'Sumate al',
+        donationAfterRatingJoinAccent: 'Club Carpoolear',
+        donationAfterRatingMonthlyBenefitsIntro:
+            'Con tu aporte mensual podemos mantener y seguir mejorando Carpoolear, a cambio obtenés los siguientes beneficios por ser parte:',
+        donationAfterRatingBenefitPrioritySupportTitle: 'Soporte prioritario:',
+        donationAfterRatingBenefitPrioritySupportText:
+            'tus tickets de Mesa de Ayuda tendrán prioridad.',
+        donationAfterRatingBenefitEarlyAccessTitle: 'Acceso anticipado:',
+        donationAfterRatingBenefitEarlyAccessText:
+            'vas a poder probar funcionalidades nuevas antes que salgan.',
+        donationAfterRatingBenefitSemiannualReportTitle: 'Informe semestral:',
+        donationAfterRatingBenefitSemiannualReportText:
+            'cada 6 meses te vamos a mandar un mail contándote lo que logramos gracias a tu aporte.',
+        donationAfterRatingBenefitBadgeTitle: 'Pin:',
+        donationAfterRatingBenefitBadgeText:
+            'tu perfil tendrá una insignia y vas a aparecer en una lista de personas que forman parte del Club Carpoolear (si así lo querés).',
+        donationAfterRatingMonthlyAmountIntro:
+            'Puedo aportar cada mes con el equivalente a...',
+        donationAfterRatingJoinCommunityMonthly:
+            'Quiero formar parte del Club Carpoolear',
+        donationAfterRatingJoinCommunityMonthlyHint: 'cancelá cuando quieras',
+        donationAfterRatingOnceIntro:
+            '¿No podés comprometerte a aportar cada mes? Podés hacerlo por única vez:',
+        donationAfterRatingOnceCta: 'Quiero aportar por única vez',
+        donationAfterRatingVolunteerParagraph:
+            '¿No estás en condiciones de aportar económicamente? ¿Simplemente te gusta meter las manos en el barro? Podés aportar tu tiempo {link}, siempre necesitamos una mano en las distintas áreas del proyecto.',
+        donationAfterRatingVolunteerLink: 'sumándote al voluntariado',
+        donationAfterRatingWordOfMouthIntro:
+            'Siempre recordá que el aporte más sencillo y fundamental es hacer correr la voz. Sí, el boca en boca es fundamental para que crezca la comunidad Carpoolear y se compartan más viajes:',
+        donationAfterRatingInstagramParagraph:
+            'Si usas las redes sociales virtuales {instagram}, {facebook} y compartí nuestras publicaciones/historias.',
+        donationAfterRatingInstagramLink: 'Instagram',
+        donationAfterRatingFacebookLink: 'Facebook',
+        donationAfterRatingWordOfMouthFaceToFace:
+            'Mejor aún, la red social del cara a cara… contale a tus amistades y familia sobre Carpoolear, contales de ese viaje que compartiste, de la gente que conociste, contales que compartir no es una locura.',
+        donationAfterRatingSignOffGreeting: 'Buen viaje!',
+        donationAfterRatingSignOffTeam:
+            '{team} (también conocido como “La gente de Carpu”)',
+        donationAfterRatingSignOffTeamName: 'Equipo Carpoolear',
+        donationAfterRatingContinueWithoutContributing: 'Continuar sin aportar',
+        donationAfterRatingClubLoginRequired:
+            'Para ser miembro del Club Carpoolear tenés que estar logueado en la app, te vamos a redirigir',
+        donationAfterRatingClubLoginOk: 'Ok',
+        donationAfterRatingGuestOnceWarning:
+            'No estás logueado, por lo que tu donación no quedará asociada a tu usuario. Te recomendamos loguearte así podemos identificarte como donante :)',
+        donationAfterRatingGuestOnceContinue: 'Donar sin ingresar',
+        donationAfterRatingGuestOnceLogin: 'Ingresar a Carpoolear',
+        clubCarpoolearWelcomePageTitle: 'Club Carpoolear',
+        clubCarpoolearWelcomeHeroTitlePrimary: 'Te sumaste',
+        clubCarpoolearWelcomeHeroTitleAccent: 'al Club Carpoolear',
+        clubCarpoolearWelcomeResultFailed:
+            'No pudimos confirmar tu suscripción. Podés intentar de nuevo desde Aportar.',
+        clubCarpoolearWelcomeResultPending:
+            'Tu suscripción está pendiente de confirmación. Te avisamos cuando esté activa.',
+        clubCarpoolearWelcomeGoToTrips: 'Ir a viajes',
         calificacionesPendientes: 'Calificaciones pendientes',
         noHayCalificacionesPendientes: 'No hay calificaciones pendientes',
         cargandoCalificaciones: 'Cargando calificaciones',
@@ -1406,16 +1640,16 @@ const messages = {
         sabado: 'Sa',
         domingo: 'Do',
         aceptar: 'Aceptar',
-        pagoFallo: 'PAGO FALLÓ',
+        pagoFallo: 'APORTE FALLÓ',
         viajeNoVisiblePagoFallo:
-            'Este viaje aún no es visible para el resto de los usuarios. El pago del Sellado de Viaje falló, intentalo de nuevo.',
+            'Este viaje aún no es visible para el resto de los usuarios. El aporte de Un litro para Carpoolear falló, intentalo de nuevo.',
         pagarSelladoViaje:
-            'Hacé click en el botón para pagar el Sellado de Viaje ({amount} en Mercado Pago).',
-        pagoRapiPago: 'PAGO EN RAPI PAGO',
+            'Hacé click en el botón para aportar Un litro para Carpoolear ({amount} en Mercado Pago).',
+        pagoRapiPago: 'APORTE EN RAPI PAGO',
         viajeNoVisibleRapiPago:
-            'Este viaje aún no es visible para el resto de los usuarios. Una vez que pagues el Sellado de Viaje en Rapi Pago, la gente podrá verlo.',
+            'Este viaje aún no es visible para el resto de los usuarios. Una vez que aportes Un litro para Carpoolear en Rapi Pago, la gente podrá verlo.',
         viajeNoVisible:
-            'Este viaje aún no es visible para el resto de los usuarios. Una vez que pagues el Sellado de Viaje, la gente podrá verlo.',
+            'Este viaje aún no es visible para el resto de los usuarios. Una vez que aportes Un litro para Carpoolear, la gente podrá verlo.',
         carpoodatosAntesSolicitud:
             'Antes de mandar solicitud de asiento, mandale mensaje a la otra persona para coordinar todo lo vinculado al viaje: punto de encuentro, punto de llegada,tamaño de bolsos, contribución para combustible y peajes, etc.',
         carpoodatosCompromisoViaje:
@@ -1426,6 +1660,8 @@ const messages = {
             'No pidas asiento si no tenés seguridad de que vas a viajar, muchas personas también están buscando el mismo viaje que vos. Si ocurriera algo que te impida viajar, avisale lo más rápido que puedas a la persona con que ibas a compartir el viaje.',
         noVolverAMostrarMensaje: 'No volver a mostrar mensaje',
         solicitarAsiento: 'Solicitar asiento',
+        escribeUnMensajeParaSolicitarAsiento:
+            'Escribí un mensaje para solicitar un asiento',
         carpoodatosAntesConfirmar:
             'Antes de solicitar asiento, revisá el detalle del viaje y coordiná :',
         carpoodatosAntesConfirmarBullet1:
@@ -1487,7 +1723,7 @@ const messages = {
         publicarUnViajeCompartir:
             'Publicar un viaje para compartir en Carpoolear',
         tripShareMessage:
-            'Te comparto mi viaje en Carpoolear para el {day} {time} a {destination}',
+            'Te comparto mi viaje en Carpoolear para el {day} a las {time}hs de {origin} a {destination}',
         compartirPlataforma:
             'Carpoolear: plataforma para compartir viajes en autos',
         estoyEnMovil: 'Estoy en móvil',
@@ -1500,7 +1736,7 @@ const messages = {
         calculadoEnBaseNaftaBase:
             'Calculado en base a nafta premium, auto promedio de consumo 8L/100km y peajes incluídos',
         calculadoEnBaseNaftaSelladoSuffix:
-            ' y Sellado de Viaje incluídos (si aplica)',
+            ' y Un litro para Carpoolear incluídos (si aplica)',
         viajesDeConductoresPlataforma: 'Viajes de conductores en la plataforma',
         mes: 'Mes',
         cantidad: 'Cantidad',
@@ -1511,6 +1747,7 @@ const messages = {
         tripDetailPageTitle: 'Detalle de viaje',
         tripDetailSection: 'Detalle',
         tripDetailDriverMessage: 'Mensaje de quien conduce',
+        tripDetailPassengerMessage: 'Mensaje de quien busca viaje',
         tripDetailConditions: 'Características',
         tripDetailJoined: 'Ya se sumaron',
         tripDetailStatDuration: 'Tiempo estimado',
@@ -1560,6 +1797,7 @@ const messages = {
         eMail: 'E-mail',
         notaPrivada: 'Nota privada',
         notaPrivadaSoloAdmins: 'Nota privada (sólo la ven los administradores)',
+        suspenderUsuario: 'Suspender usuario',
         adminManualIdentityEditState: 'Editar estado (admin)',
         adminManualIdentityEditStateHint:
             'Corrección manual de pagado y estado de revisión. No envía notificaciones al usuario.',
@@ -1587,6 +1825,7 @@ const messages = {
             'Su cuenta ya fue verificada; para editar el nombre contacte a la mesa de ayuda.',
         ultimaConexion: 'Última conexión:',
         verMasMensajes: 'Ver más mensajes',
+        messagesRetentionNote: 'Los mensajes de más de {period} son eliminados automáticamente.',
         escribirMensaje: 'Escribir mensaje...',
         enterNuevaLinea: 'Enter = nueva línea',
         ctrlEnterEnviar: 'Ctrl+Enter = enviar',
@@ -1643,9 +1882,8 @@ const messages = {
         noCoincideCampos: 'No coincide los campos',
         emailEnviadoConIndicaciones:
             'Se ha enviado un email a su casilla de correo con las indicaciones para restablecer su contraseña.',
-        instalarAppIos: 'Instalar App en iOS',
-        selladoViaje: 'Sellado de viaje',
-        faltaPagarSellado: 'Falta pagar Sellado',
+        selladoViaje: 'Un litro para Carpoolear',
+        faltaPagarSellado: 'Falta aportar 1L para Carpoolear',
         horaPlaceholder: 'Hora (12:00)',
         buscarContacto: 'Buscar contacto',
         buscarPersonas: 'Buscar personas',
@@ -1663,24 +1901,18 @@ const messages = {
             'Parece que no aceptaste los permisos para que te podamos enviar notificaciones (en nuevos mensajes, etc.) en este dispositivo , presioná el botón si querés hacerlo:',
         otorgarPermisos: 'Otorgar permisos',
         noMostrarDeNuevo: 'No mostrar de nuevo',
+        descargaLaApp: 'Descargá la app de Carpoolear',
+        descargaLaAppTexto:
+            'Recibí notificaciones de mensajes y viajes al instante y tené Carpoolear siempre a mano.',
+        ahoraNo: 'Ahora no',
+        disponibleEnGooglePlay: 'Disponible en Google Play',
+        descargarEnAppStore: 'Descargar en App Store',
         elegirPropiaAventuraSoloMensual:
             'Elegí tu propia aventura (solo mensual)',
-        instalarApp: 'Instalar App',
-        instalarWebAppPWA:
-            'Instalá la web app (PWA) para tener notificaciones en tu celular/PC ante cualquier novedad.',
-        instalarAppEnIos: 'Instalar App en iOS',
-        instalarAppEnIosInstrucciones:
-            'Para instalar Carpoolear en tu iPhone o iPad:\n\n<strong style="color: red;">1. Ingresar a navegador Safari</strong>\n 2. Toca el botón Compartir (cuadrado con flecha hacia arriba)\n3. Desplázate hacia abajo y selecciona "Agregar a inicio"\n4. Toca "Añadir" para confirmar\n\n¡Listo! Ahora tendrás notificaciones y acceso rápido como cualquier app en tu teléfono.',
         ticketEstadoEsperandoTuRespuesta: 'Esperando tu respuesta',
         esperaUsuarioResponda: 'Esperando a que el usuario responda al mensaje',
         notificacionesPermitidas: 'Notificaciones permitidas',
         notificacionesDenegadas: 'Notificaciones denegadas',
-        previeneMiniBarraInformacion:
-            'Previene a la mini barra de información que aparezca en smartphones',
-        guardaEventoDispareMasTarde:
-            'Guarda el evento para que se dispare más tarde',
-        actualizarIUNotificarUsuario:
-            'Actualizar la IU para notificarle al usuario que se puede instalar tu PWA',
         pendienteNoSeLimpiaBuscador:
             'Pendiente, no se limpia el buscador, si los search params están vacios',
         seHaEnviadoEmailIndicacionesRestablecerContrasena:
@@ -1712,6 +1944,83 @@ const messages = {
         adminActionLogsDetails: 'Detalles',
         adminActionLogsEmpty: 'No hay acciones registradas.',
         adminActionLogsAllActions: 'Todas las acciones',
+        adminNavReporteVerificaciones: 'Reporte de verificaciones',
+        adminNavReporteVerificacionesManuales: 'Reporte verificaciones manuales',
+        adminMvcrTitulo: 'Reporte verificaciones manuales',
+        adminMvcrIntro: 'Cantidad de verificaciones manuales aprobadas por administrador en el período elegido.',
+        adminMvcrFiltros: 'Filtros del reporte',
+        adminMvcrDesde: 'Desde',
+        adminMvcrHasta: 'Hasta',
+        adminMvcrPresetEsteMes: 'Este mes',
+        adminMvcrPresetMesPasado: 'Mes pasado',
+        adminMvcrColumnAdmin: 'Administrador',
+        adminMvcrColumnCount: 'Verificaciones completadas',
+        adminMvcrCargando: 'Cargando reporte…',
+        adminMvcrErrorCarga: 'No se pudo cargar el reporte.',
+        adminMvcrReintentar: 'Reintentar',
+        adminMvcrSinDatos: 'No hay verificaciones aprobadas en el rango elegido.',
+        adminIvrTitulo: 'Reporte de verificaciones de identidad',
+        adminIvrDescripcion: 'Intentos de verificación de cuenta por período: cómo terminan y cuántas personas quedan sin verificar después de un fallo con Mercado Pago.',
+        adminIvrNotaDatosDesde: 'Los datos se registran desde el {date}. Antes de esa fecha los períodos aparecen en cero.',
+        adminIvrFiltros: 'Filtros del reporte',
+        adminIvrDesde: 'Desde',
+        adminIvrHasta: 'Hasta',
+        adminIvrAgruparPor: 'Agrupar por',
+        adminIvrAgruparMes: 'Mes',
+        adminIvrAgruparSemana: 'Semana',
+        adminIvrAgruparDia: 'Día',
+        adminIvrMetodo: 'Método',
+        adminIvrMetodoTodos: 'Todos',
+        adminIvrMetodoManual: 'Manual',
+        adminIvrMetodoMercadoPago: 'Mercado Pago',
+        adminIvrPlataforma: 'Plataforma',
+        adminIvrPlataformaTodas: 'Todas',
+        adminIvrSuperficie: 'Superficie',
+        adminIvrVersionApp: 'Versión de la app',
+        adminIvrNotaFiltrosCliente: 'Los intentos manuales no registran plataforma, superficie ni versión de la app: con estos filtros aparecen en cero.',
+        adminIvrErrorFechasRequeridas: 'Elegí las fechas desde y hasta.',
+        adminIvrErrorRangoInvalido: 'La fecha hasta tiene que ser igual o posterior a la fecha desde.',
+        adminIvrCargando: 'Cargando reporte…',
+        adminIvrErrorCarga: 'No se pudo cargar el reporte.',
+        adminIvrReintentar: 'Reintentar',
+        adminIvrSinDatos: 'No hay intentos de verificación en el rango elegido.',
+        adminIvrIntentosTotales: 'Intentos totales',
+        adminIvrIntentosManuales: 'Intentos manuales',
+        adminIvrIntentosMercadoPago: 'Intentos con Mercado Pago',
+        adminIvrSeccionManual: 'Verificación manual',
+        adminIvrSeccionManualAyuda: 'Un intento por cada solicitud manual pagada.',
+        adminIvrInconclusasAyuda: 'Inconclusas: no terminaron en aprobación ni rechazo y no esperan a un admin (por ejemplo, pagaron y nunca enviaron los documentos, o se pidió información y nunca la reenviaron).',
+        adminIvrSeccionAutomatica: 'Verificación automática (Mercado Pago)',
+        adminIvrSeccionAutomaticaAyuda: 'Un intento por cada inicio de conexión (OAuth) con Mercado Pago.',
+        adminIvrResultado: 'Resultado',
+        adminIvrCantidad: 'Cantidad',
+        adminIvrPorcentaje: '%',
+        adminIvrAprobadas: 'Aprobadas',
+        adminIvrRechazadas: 'Rechazadas',
+        adminIvrInconclusas: 'Inconclusas',
+        adminIvrPendientesDeRevision: 'Pendientes de revisión',
+        adminIvrError: 'Error',
+        adminIvrCanceladas: 'Canceladas',
+        adminIvrAbandonadas: 'Abandonadas',
+        adminIvrSeccionPeriodos: 'Detalle por período',
+        adminIvrPeriodoMes: 'Mes',
+        adminIvrPeriodoSemana: 'Semana (lunes)',
+        adminIvrPeriodoDia: 'Día',
+        adminIvrIntentos: 'Intentos',
+        adminIvrSeccionFunnel: 'Qué pasa después de un fallo con Mercado Pago',
+        adminIvrFunnelAyuda: 'Personas cuyo intento con Mercado Pago en el rango fue rechazado o terminó en error, y si después se verificaron de otra forma.',
+        adminIvrFunnelUsuariosFallidos: 'Personas con un intento fallido',
+        adminIvrFunnelResueltos: 'Verificadas después',
+        adminIvrFunnelSinResolver: 'Sin verificar',
+        adminIvrFunnelFallosSinUsuario: 'Fallos sin usuario (no se pueden seguir)',
+        adminIvrFunnelMercadoPago: 'Reintento con Mercado Pago',
+        adminIvrFunnelManual: 'Validación manual',
+        adminIvrFunnelRechazoMpAprobado: 'Un admin aprobó el rechazo de Mercado Pago',
+        adminIvrFunnelEdicionAdmin: 'Edición del perfil por un admin',
+        adminIvrFunnelResolucion: 'Resolución',
+        adminIvrGraficoManual: 'Resultados de la verificación manual por período',
+        adminIvrGraficoAutomatica: 'Resultados de Mercado Pago por período',
+        adminIvrGraficoFunnel: 'Resolución de los fallos con Mercado Pago',
         adminDashboardTitle: 'Tablero',
         adminDashboardManualVerifications: 'Verificaciones manuales pendientes',
         adminDashboardSupportTickets: 'Tickets de soporte pendientes',
@@ -1745,12 +2054,38 @@ const messages = {
         adminNavUsuarios: 'Usuarios',
         adminNavViajes: 'Viajes',
         adminNavExcesoContribucion: 'Exceso de contribución',
+        adminNavDonaciones: 'Donaciones',
+        adminNavClubCarpoolear: 'Club Carpoolear',
+        adminDonaciones: 'Donaciones',
+        adminClubCarpoolear: 'Club Carpoolear',
+        columnaClub: 'Club',
+        miembrosActuales: 'Miembros actuales',
+        miembrosAnteriores: 'Miembros anteriores',
+        plan: 'Plan',
+        fechaIngreso: 'Fecha de ingreso',
+        fechaUltimoPago: 'Último pago',
+        fechaDeBaja: 'Fecha de baja',
+        totalDonado: 'Total donado',
+        todos: 'Todos',
+        aprobado: 'Aprobado',
+        pendiente: 'Pendiente',
+        noHayDonaciones: 'No hay donaciones.',
+        noHayMiembrosClub: 'No hay miembros del Club Carpoolear.',
         excesoContribucion: 'Exceso de contribución',
         soloRequierenAccion: 'Solo requieren acción',
         contribucion: 'Contribución',
+        contribucionMaximaColumna: 'Contribución máxima',
+        contribucionMaximaColumnaCorta: 'Cont. Máxima',
         contribucionPotencial: 'Contribución potencial',
         contribucionPromedio: 'Contribución promedio',
+        contribucionPromedioCorta: 'Cont. Promedio',
+        contribucionSolicitada: 'Contribución solicitada',
+        contribucionSolicitadaCorta: 'Cont. Solicitada',
         porcentajeExceso: 'Porcentaje exceso',
+        contribucionSospechada: 'Contribución sospechada',
+        contribucionSospechadaCorta: 'Cont. Sospechada',
+        ticketColumnaCorta: 'Ticket',
+        telefonoEnDescripcion: 'Teléfono en descripción',
         noDisponible: 'N/D',
         tieneNotas: 'Tiene notas?',
         noHayExcesoContribucion: 'No hay viajes con posible exceso de contribución.',
@@ -1818,6 +2153,10 @@ const messages = {
             'El comentario no puede estar vacío para los votos negativos.',
         ratePendingComentarioNoPuedeEstarVacioNeutral:
             'El comentario no puede estar vacío para los votos neutrales.',
+        ratePendingPaidMoreThanContribution: '¿Pagaste más de {amount}?',
+        ratePendingPaidMoreLegend:
+            'Esta información sólo la verá el equipo de Carpoolear, no será pública. Queremos hacer un Carpoolear más justo, y eso significa que sólo se dividan los gastos, que es el valor de la contribución por persona en el detalle del viaje. Si tuviste que pagar más, avisanos para poder avisarle a la persona que creó el viaje que sólo se pueden dividir gastos.',
+        ratePendingPaidMoreRequired: 'Respondé si pagaste más de la contribución.',
         rateItemPositiva: 'Positiva',
         rateItemNeutral: 'Neutral',
         rateItemNegativa: 'Negativa',
@@ -1856,12 +2195,12 @@ const messages = {
         pendingRequestNoPuedesAceptarEstaSolicitud2:
             'No puedes aceptar esta solicitud, todos los asientos del viaje están ocupados.',
         mensajeContandoSobreSelladoViaje:
-            'Mensaje contando sobre el Sellado de Viaje.',
+            'Mensaje contando sobre Un litro para Carpoolear.',
         podesHacerViajesGratis: 'Podés hacer {freeTrips} viajes gratis.',
         yaCreasteViajes:
-            'Ya creaste {tripsCreated} viajes, por lo que tenés que pagar el Sellado de Viaje.',
+            'Ya creaste {tripsCreated} viajes, por lo que tenés que aportar Un litro para Carpoolear.',
         teQuedaViajesGratis:
-            'Te quedan {remaining} viajes gratis, luego tendrás que pagar el Sellado de Viaje.',
+            'Te quedan {remaining} viajes gratis, luego tendrás que aportar Un litro para Carpoolear.',
         pendingPaymentConfirmarTuAsiento: 'Confirmá tu asiento',
         pendingPaymentTeHanAceptadoEnElViajeHacia:
             'Te han aceptado en el viaje hacia',
@@ -1896,6 +2235,8 @@ const messages = {
         coordinateTripYVueltaElDia: 'y vuelta el día',
         coordinateTripALas2: 'a las',
         coordinateTripMostrarDescripcionViaje: 'Mostrar descripción de viaje',
+        coordinateTripMessageBeforeSeatHint:
+            'Antes de cada viaje, enviá un mensaje a quien conduce para solicitar un\u00A0asiento en ese viaje.',
         groupChatTripTitle: 'Viaje {date} {hour}',
         groupChatButton: 'Chat grupal',
         groupChatViewParticipants: 'Ver participantes',
@@ -1904,10 +2245,11 @@ const messages = {
         groupChatUnmuteNotifications: 'Activar notificaciones',
         groupChatNotificationsOn: 'Notificaciones activadas',
         groupChatNotificationsOff: 'Notificaciones silenciadas',
+        chatCerrado: 'El viaje ya terminó por lo que el chat no está disponible.',
         coordinateTripContributionWarningDriver:
-            'Recuerde no superar la contribución del viaje{amountPart} ya que el seguro automotor no lo cubrirá en caso de accidentes y está contra las reglas de uso de Carpoolear, por lo que podrá ser suspendido',
+            'Recuerde no superar la contribución del viaje{amountPart} ya que el seguro automotor podría no cubrirlo en caso de accidentes y está contra las reglas de uso de Carpoolear, por lo que podrá ser suspendido',
         coordinateTripContributionWarningPassengerPrefix:
-            'Recuerde que el conductor deberá pedir la contribución establecida{amountPart}, ya que si se pide más el seguro automotor no los cubrirá en caso de accidentes, y está contra las reglas de uso de Carpoolear. Si lo hace, ',
+            'Recuerde que el conductor deberá pedir la contribución establecida{amountPart}, ya que si se pide más el seguro automotor podría no cubrirlos en caso de accidentes, y está contra las reglas de uso de Carpoolear. Si lo hace, ',
         coordinateTripContributionWarningPassengerReportLink: 'denúncielo',
         coordinateTripContributionWarningPassengerSuffix:
             ' para mantener una comunidad más segura.',
@@ -1949,6 +2291,7 @@ const messages = {
         adminUsuariosEdicionGuardada: 'Cambios guardados.',
         adminUsuariosEdicionError: 'No se pudieron guardar los cambios.',
         adminUsuariosCalificacion: 'Calificación',
+        adminUsuariosCalificacionPendiente: 'Pendiente',
         adminUsuariosRespuesta: 'Respuesta',
         adminUsuariosComentario: 'Comentario',
         adminUsuariosEditarFila: 'Editar',
@@ -1960,7 +2303,7 @@ const messages = {
         precioMaximoExcedido:
             'La contribución máxima{maxContributionPart} ha sido excedida',
         recuerdeReglaContribucionMaximaExcedida:
-            'Recuerde que exceder la contribución máxima está fuera de las reglas de Carpoolear, el seguro automotor no lo cubrirá en caso de accidente, y será suspendido de la plataforma',
+            'Recuerde que exceder la contribución máxima está fuera de las reglas de Carpoolear, el seguro automotor podría no cubrirlo en caso de accidente, y será suspendido de la plataforma',
         contribucionPorPersonaRequerida:
             'Tenés que completar la contribución por persona.',
         contribucionPorPersonaNegativa:
@@ -1980,7 +2323,7 @@ const messages = {
         contribucionRecomendadaCardDescripcionSinSellado:
             'La contribución por persona considerando rendimiento de un auto promedio del parque automotor argentino (8L cada 100km en ruta), combustible premium y peajes',
         contribucionRecomendadaCardDescripcionConSellado:
-            'La contribución por persona considerando rendimiento de un auto promedio del parque automotor argentino (8L cada 100km en ruta), combustible premium, sellado de viaje y peajes',
+            'La contribución por persona considerando rendimiento de un auto promedio del parque automotor argentino (8L cada 100km en ruta), combustible premium, Un litro para Carpoolear y peajes',
         comentario: 'Comentario',
         kilogramosDioxidoDeCarbonoEquivalente:
             'Kilogramos dióxido de carbono equivalente'
@@ -1989,8 +2332,12 @@ const messages = {
         loginUsuarioPlaceholder: 'Usuario',
         documento: 'Número de RUT',
         numeroDniOPasaporte: 'Número de DNI o Pasaporte',
+        tipoDocumento: 'Tipo de documento',
+        pasaporte: 'Pasaporte',
         doc: 'RUT',
         soporte: 'Mesa de ayuda',
+        cuentaDesactivadaMesaAyuda:
+            'Tu cuenta se encuentra desactivada por el equipo de Carpoolear. Revisá tus mensajes en Mesa de ayuda para ver la razón y comunicarte con el equipo de Carpoolear.',
         navegacionAdministracion: 'Navegacion de administracion',
         detalleTicket: 'Detalle del ticket',
         ticketDeSoporte: 'Ticket de mesa de ayuda',
@@ -2071,6 +2418,7 @@ const messages = {
         filtroTicketsTodasPrioridades: 'Todas las prioridades',
         filtroTicketsRequiereRespuesta: 'Requiere respuesta del equipo',
         filtroTicketsAbiertos: 'Solo tickets abiertos',
+        filtroTicketsAsignadosAMi: 'Tickets asignados a mí',
         ticketsVerificacionCuenta: 'Tickets verificación',
         asignarmeTicket: 'Asignarme ticket',
         desasignarmeTicket: 'Desasignarme ticket',
@@ -2080,8 +2428,15 @@ const messages = {
         errorAsignandoTicket: 'No se pudo asignar el ticket',
         errorDesasignandoTicket: 'No se pudo desasignar el ticket',
         ticketAsignadoAOtroAdmin: 'Este ticket está asignado a {name}. No podés responder hasta que se desasigne.',
+        confirmarReasignarmeTicket:
+            'Este ticket está asignado a {name}, ¿seguro que querés sacarle la asignación y asignártelo a vos mismo?',
         maximo3Imagenes: 'Máximo 3 imágenes por ticket o respuesta',
+        maximoImagenesTicket: 'Máximo {count} imágenes por ticket o respuesta',
         adjuntarImagenes: 'Adjuntar imágenes',
+        quitarImagenAdjunta: 'Quitar imagen de la lista',
+        ticketAdjuntosLimiteAlcanzado: 'Ya adjuntaste el máximo de {max} imágenes.',
+        ticketAdjuntosSoloSeAgregaron:
+            'Solo se agregaron {added} imagen(es); el máximo es {max}.',
         ticketTypeBug: 'Reporte de error',
         ticketTypeContact: 'Contacto',
         ticketTypeSuggestion: 'Sugerencia',
@@ -2090,6 +2445,18 @@ const messages = {
         ticketTypeAccountRecovery: 'Recuperación de cuenta/Cuenta duplicada',
         ticketTypeExcessContribution: 'Exceso de contribución',
         crearTicketSoporte: 'Crear ticket de mesa de ayuda',
+        excessContributionTemplatedTicketButton: 'Crear ticket con plantilla',
+        excessContributionTicketTemplateFirst: '1er falta',
+        excessContributionTicketTemplateSecond: '2da falta',
+        excessContributionTicketTemplateThird: '3er falta',
+        excessContributionTicketAlreadyExists:
+            'Este viaje ya tiene un ticket de exceso de contribución',
+        excessContributionTicketView: 'Ver ticket de exceso de contribución',
+        confirmarSuspenderUsuarioExcesoContribucion:
+            '¿Estás seguro que querés suspender al usuario? Esto será inmediato y esconderá sus viajes pendientes, si los tiene.',
+        excessContributionSuspendForbidden:
+            'No tenés permiso para suspender usuarios al crear este ticket.',
+        ticketCreadoCorrectamente: 'Ticket creado correctamente.',
         adminUsuarioTieneTicketsSoporte: 'Este usuario tiene {count} ticket(s) de soporte asociado(s).',
         adminUsuarioVerTicketsSoporte: 'Ver tickets de soporte ({count})',
         crearNuevoTicketMesaAyuda: 'Crear nuevo ticket de mesa de ayuda',
@@ -2100,6 +2467,33 @@ const messages = {
         changelogModalOk: 'OK',
         changelogModalViewPrevious: 'Ver cambios anteriores',
         adminNavChangelog: 'Changelog',
+        adminNavReporteIngresos: 'Reporte ingresos',
+        adminIrTitulo: 'Reporte ingresos',
+        adminIrIntro:
+            'Ingresos cobrados en el período. El total Carpoolear descuenta el 10% de STS en un litro, donaciones y club.',
+        adminIrFiltros: 'Filtros del reporte',
+        adminIrDesde: 'Desde',
+        adminIrHasta: 'Hasta',
+        adminIrPresetEsteMes: 'Este mes',
+        adminIrPresetMesPasado: 'Mes pasado',
+        adminIrCargando: 'Cargando reporte…',
+        adminIrErrorCarga: 'No se pudo cargar el reporte.',
+        adminIrReintentar: 'Reintentar',
+        adminIrSinDatos: 'No hay datos para el período seleccionado.',
+        adminIrColumnLine: 'Línea',
+        adminIrColumnCount: 'Cantidad',
+        adminIrColumnAmount: 'Monto',
+        adminIrColumnNote: 'Nota',
+        adminIrLine_un_litro_sellado: 'Un litro para Carpoolear - bruto',
+        adminIrLine_un_litro_sellado_carpoolear: 'Un litro para Carpoolear - neto',
+        adminIrLine_donation_once: 'Donación única - bruto',
+        adminIrLine_donation_once_carpoolear: 'Donación única - neto',
+        adminIrLine_club_carpoolear: 'Club Carpoolear - bruto',
+        adminIrLine_club_carpoolear_neto: 'Club Carpoolear - neto',
+        adminIrLine_manual_identity_gross: 'Verificación manual - bruto',
+        adminIrLine_manual_identity_carpoolear: 'Verificación manual - neto',
+        adminIrLine_TOTAL_gross_collected: 'Total bruto cobrado',
+        adminIrLine_TOTAL_carpoolear_earnings: 'Total ingresos Carpoolear',
         changelogVersion: 'Versión',
         changelogContenido: 'Contenido',
         changelogVersionAyuda: 'Usá semver (ej. 3.2.3). Debe coincidir con la versión de la app para mostrarse una vez.',
@@ -2168,12 +2562,14 @@ const messages = {
         registrarme: 'Registrarme',
         hola: 'Hola',
         bienvenidoACarpoolear:
-            '!! Bienvenido a APALAN-CAR, para comenzar a subirte a viajes y crear tus propios viajes, debes terminar de completar tu perfil.',
+            'Bienvenido a APALAN-CAR, para comenzar a subirte a viajes y crear tus propios viajes, debes terminar de completar tu perfil.',
         completaTu: 'Completa tu',
-        imagenPerfil: 'Imagen de perfil',
+        imagenPerfil: 'foto real de perfil',
         yTu: 'y tu',
         descripcion: 'Descripción',
         comenzarViajar: 'para comenzar a viajar.',
+        completaPerfilModalTitulo: '¡Bienvenido a APALAN-CAR!',
+        completaPerfilModalCta: 'Entendido',
         incentivoFoto:
             'Generá confianza con el resto de la comunidad Apalan-car, usá una foto tuya y contales un poco acerca de vos. Con eso aumentás tus chances de que alguien quiera compartir viaje.',
         nombreYapellido: 'Nombre y apellido',
@@ -2254,6 +2650,8 @@ const messages = {
         tildaOpcionDatosVisibles:
             'Tilda esta opción (y guardá cambios) si quieres que estos datos sean visibles para cualquier usuario que acceda tu perfil. Sino estos datos solo serán visibles para los pasajeros que confirmes en tu viaje, o para el conductor del viaje al que te subas y te confirme.',
         datosVisiblesCheck: 'RUT y teléfono visibles',
+        mostrarMiembroClubCarpoolear: 'Mostrar que soy miembro del Club Carpoolear',
+        quieroSumarmeClubCarpoolear: 'Quiero sumarme al Club Carpoolear',
         notificacionesPorCorreo:
             'Recibir notificaciones por correo electrónico.',
         cambiarPassword: 'Cambiar contraseña',
@@ -2290,6 +2688,8 @@ const messages = {
         liveLocationCopySuccess: 'Enlace copiado',
         liveLocationStopSharing: 'Detener ubicación en tiempo real',
         liveLocationPermissionDenied: 'No pudimos acceder a tu ubicación. Revisá los permisos del dispositivo.',
+        liveLocationGpsUnavailable:
+            'No disponible en este dispositivo por falta de GPS',
         liveLocationBackgroundTitle: 'Carpoolear',
         liveLocationBackgroundMessage: 'Compartiendo tu ubicación en tiempo real.',
         liveLocationWaitingForPosition: 'Esperando la ubicación...',
@@ -2341,6 +2741,10 @@ const messages = {
         comoConductor: 'Como conductor',
         comoPasajero: 'Como pasajero',
         meComprometo: 'Me comprometo a no lucrar con el viaje',
+        meComprometoNoCobrarSena:
+            'Me comprometo a no cobrar seña a los pasajeros',
+        teComprometesANoCobrarSena:
+            'Debes indicar que te comprometes a no cobrar seña a los pasajeros.',
         meComprometoLucroTooltip:
             'Al pedir una contribución por encima de la máxima, es posible que el viaje sea considerado con fin de lucro y por lo tanto un transporte ilegal de pasajeros, pudiendo ser invalidado el seguro particular automotor y la cobertura contra  terceros asociada. Tengamos un buen viaje cuidándonos entre todos :D',
         viajeColaborativoLead: 'Este es un viaje colaborativo.',
@@ -2432,6 +2836,9 @@ const messages = {
         comenzar: '¡Comenzar!',
         siguiente: 'Siguiente',
         buscar: 'Buscar',
+        limpiarFiltros: 'Limpiar filtros',
+        buscarNombreOId: 'Nombre o ID',
+        buscarMpRechazoPlaceholder: 'Nombre, email, DNI o ID',
         opcional: 'opcional',
         pagoPendiente: 'Pago pendiente',
         pagoPendienteParaConfirmar: 'para confirmar',
@@ -2448,6 +2855,61 @@ const messages = {
         elegiPropiaAventura: 'Elegí tu propia aventura',
         conoceMasDonar: 'Conocé más sobre aportes',
         continuarSinDonar: 'Continuar sin aportar',
+        donationAfterRatingHeroTitlePrimary: 'Tu aporte',
+        donationAfterRatingHeroTitleAccent: 'es fundamental',
+        donationAfterRatingMissionLead:
+            ' Queremos seguir siendo la mejor comunidad de carpooling de Argentina.',
+        donationAfterRatingMissionOrg:
+            'Carpoolear es un proyecto colaborativo sin fines de lucro de la <strong>ONG STS Rosario</strong>.',
+        donationAfterRatingMissionBody:
+            'En ruta desde el 2013, hoy día es la comunidad de Carpooling más grande de Argentina, integrada por más de 450.000 personas y más de 1500 viajes mensuales. Se requiere mucho trabajo, ya no es suficiente sólo con voluntariado. Por eso, es importante tu aporte para poder mantener y mejorar Carpoolear tal como lo venimos haciendo desde que salimos de “Zona de derrumbe” en 2025.',
+        donationAfterRatingJoinPrefix: 'Sumate al',
+        donationAfterRatingJoinAccent: 'Club Carpoolear',
+        donationAfterRatingMonthlyBenefitsIntro:
+            'Con tu <strong>aporte mensual</strong> podemos mantener y seguir mejorando Carpoolear, a cambio obtenés los siguientes beneficios por ser parte:',
+        donationAfterRatingBenefitVisibility:
+            '<strong>Mayor visibilidad:</strong> tus viajes se van a mostrar primero en el listado, ayudándote a compartirlos más fácilmente.',
+        donationAfterRatingBenefitPrioritySupport:
+            '<strong>Soporte prioritario:</strong> tus tickets de Mesa de Ayuda tendrán prioridad.',
+        donationAfterRatingBenefitEarlyAccess:
+            '<strong>Acceso anticipado:</strong> vas a poder probar funcionalidades nuevas antes que salgan.',
+        donationAfterRatingBenefitSemiannualReport:
+            '<strong>Informe semestral:</strong> cada 6 meses te vamos a mandar un mail contándote lo que logramos gracias a tu aporte.',
+        donationAfterRatingBenefitBadge:
+            '<strong>Pin:</strong> tu perfil tendrá una insignia y vas a aparecer en una lista de personas que forman parte del Club Carpoolear (si así lo querés).',
+        donationAfterRatingMonthlyAmountIntro:
+            'Puedo <strong>aportar cada mes</strong> con el equivalente a...',
+        donationAfterRatingJoinCommunityMonthly:
+            'Quiero formar parte del Club Carpoolear',
+        donationAfterRatingJoinCommunityMonthlyHint: 'cancelá cuando quieras',
+        donationAfterRatingClubLoginRequired:
+            'Para ser miembro del Club Carpoolear tenés que estar logueado en la app, te vamos a redirigir',
+        donationAfterRatingClubLoginOk: 'Ok',
+        donationAfterRatingGuestOnceWarning:
+            'No estás logueado, por lo que tu donación no quedará asociada a tu usuario. Te recomendamos loguearte así podemos identificarte como donante :)',
+        donationAfterRatingGuestOnceContinue: 'Donar sin ingresar',
+        donationAfterRatingGuestOnceLogin: 'Ingresar a Carpoolear',
+        donationAfterRatingOnceIntro:
+            '¿No podés comprometerte a aportar cada mes? Podés hacerlo por única vez:',
+        donationAfterRatingOnceCta: 'Quiero aportar por única vez',
+        donationAfterRatingVolunteerParagraph:
+            '¿No estás en condiciones de aportar económicamente? ¿Simplemente te gusta meter las manos en el barro? Podés aportar tu tiempo {link}, siempre necesitamos una mano en las distintas áreas del proyecto.',
+        donationAfterRatingVolunteerLink: 'sumándote al voluntariado',
+        donationAfterRatingInstagramParagraph:
+            'Si usas las redes sociales virtuales {instagram}, {facebook} y compartí nuestras publicaciones/historias.',
+        donationAfterRatingInstagramLink: 'Instagram',
+        donationAfterRatingFacebookLink: 'Facebook',
+        donationAfterRatingCannotContributeLink: 'No puedo aportar',
+        donationAfterRatingCannotContributeSuffix:
+            ' ni siquiera difusión ahora :(',
+        clubCarpoolearWelcomePageTitle: 'Club Carpoolear',
+        clubCarpoolearWelcomeHeroTitlePrimary: 'Te sumaste',
+        clubCarpoolearWelcomeHeroTitleAccent: 'al Club Carpoolear',
+        clubCarpoolearWelcomeResultFailed:
+            'No pudimos confirmar tu suscripción. Podés intentar de nuevo desde Aportar.',
+        clubCarpoolearWelcomeResultPending:
+            'Tu suscripción está pendiente de confirmación. Te avisamos cuando esté activa.',
+        clubCarpoolearWelcomeGoToTrips: 'Ir a viajes',
         calificacionesPendientes: 'Calificaciones pendientes',
         noHayCalificacionesPendientes: 'No hay calificaciones pendientes',
         cargandoCalificaciones: 'Cargando calificaciones',
@@ -2539,6 +3001,86 @@ const messages = {
         tripContributionSuggested: 'Contribución promedio: $ {amount}',
         tripContributionHowCalculated:
             '¿Cómo se calcula la contribución promedio?',
+        unLitroName: 'Un litro para Carpoolear',
+        unLitroWhatIsThis: '>> Conocé todos los detalles <<',
+        unLitroAppliesTitle: 'Este viaje aporta Un litro para Carpoolear',
+        unLitroAppliesBody:
+            'Es un aporte básico por viaje que ayuda a mantener y mejorar Carpoolear. Equivale a 1L de nafta y se suma a los gastos de combustible y peaje. Lo aporta quien conduce al crear el viaje y lo reparte por asiento junto a los otros gastos. Si no se sube nadie, el aporte se guarda para el próximo viaje.',
+        unLitroClubMemberPromo:
+            'Si sos parte del Club Carpoolear, no aportás 1L para Carpoolear, ¡sumate!',
+        unLitroClubExemptTitle:
+            'Por ser parte del Club Carpoolear no aportás Un litro para Carpoolear',
+        unLitroClubExemptThanks: '¡Gracias por ser parte del Club Carpoolear!',
+        unLitroPageClubMemberThanks: '¡Gracias por aportar!',
+        unLitroBonificadoBadge: 'Bonificado',
+        unLitroBonificadoTitle: 'Este viaje es bonificado',
+        unLitroBonificadoRemainingSingular:
+            'Te queda {remaining} viaje sin Un litro para Carpoolear. Después se suma 1 litro al costo del viaje.',
+        unLitroBonificadoRemainingPlural:
+            'Te quedan {remaining} viajes sin Un litro para Carpoolear. Después se suma 1 litro al costo del viaje.',
+        unLitroComplimentaryCreateTitle: 'Esta vez invita Carpoolear.',
+        unLitroComplimentaryCreateBody:
+            'Tuviste un viaje donde aportaste 1L para Carpoolear y no pudiste compartir el gasto, por lo que en este viaje que deberías aportarlo, te lo bonificamos. Gracias por aportar a que Carpoolear siga funcionando y gracias por compartir tus viajes :)',
+        unLitroComplimentaryNextTripTitle: 'El próximo viaje invita Carpoolear.',
+        unLitroComplimentaryNextTripBody:
+            'En este viaje aportaste 1L para Carpoolear y no pudiste compartir el gasto, por lo que en el próximo viaje que deberías aportarlo, te lo bonificamos. Gracias por aportar a que Carpoolear siga funcionando y gracias por compartir tus viajes :)',
+        unLitroModalTitle: '¿Qué es Un litro para Carpoolear?',
+        unLitroModalBody1:
+            'Carpoolear es un proyecto sin fines de lucro que se sostiene con trabajo voluntario. En algunos trayectos (por ahora Rosario ↔ Buenos Aires), al crear un viaje se suma 1 litro de nafta a los gastos, y ese litro va para Carpoolear.',
+        unLitroModalBody2:
+            'Ese litro ayuda a mantener la plataforma, la mesa de ayuda y las mejoras.',
+        unLitroModalBody3:
+            'Lo aporta quien conduce al publicar el viaje, y se reparte entre todos los que viajan, como si fuera un peaje.',
+        unLitroModalBody4:
+            'Tenés {freeTrips} viajes bonificados para probar la plataforma. Después, cada viaje en estos trayectos suma el litro.',
+        unLitroReviewIncludes:
+            'Contribución por persona · incluye Un litro para Carpoolear',
+        unLitroReviewPaidCaption:
+            'Lo aportás al publicar. Ya está incluido en los {amount} por persona.',
+        unLitroSectionTitle: 'Un litro para Carpoolear',
+        tripCreationContinueToPayment: 'Continuar al aporte',
+        tripCreationStepLastDetailsSubtitleBeforePayment:
+            'Antes de continuar, chequeá que esté todo bien.',
+        unLitroPublishTitle: 'Publicá tu viaje',
+        unLitroPendingPaymentBadge: 'Pendiente de aporte',
+        unLitroTripCreatedHidden:
+            'Tu viaje ya está creado, pero solo lo ves vos. Se publica apenas se acredite el aporte.',
+        unLitroChooseHowToPay: 'Elegí cómo aportar',
+        unLitroPayMercadoPago: 'Mercado Pago',
+        unLitroPayMercadoPagoHint: 'Con tu cuenta o tarjeta',
+        unLitroPayQr: 'Código QR',
+        unLitroPayQrHint: 'Escanealo desde tu app de pagos',
+        unLitroPayOneLiter: 'Aportar 1L para Carpoolear',
+        unLitroPayLater: 'Aportar después',
+        unLitroBannerPending:
+            'Tu viaje todavía no es visible. Aportá Un litro para Carpoolear para publicarlo.',
+        unLitroBannerProcessing:
+            'El aporte se está procesando, pronto estará listo y el viaje será público.',
+        unLitroBannerPayAmount: 'Aportar {amount}',
+        unLitroBannerRapipago:
+            'Tu viaje se publica cuando aportes en RapiPago. Te avisamos apenas se acredite.',
+        unLitroBannerRapipagoAction: 'Ver código',
+        unLitroBannerFailed:
+            'No pudimos procesar el aporte. Tu viaje sigue sin publicarse. Probá de nuevo.',
+        unLitroBannerRetry: 'Reintentar',
+        unLitroBannerPublished:
+            'Aporte acreditado. Tu viaje ya es visible para toda la comunidad. Gracias por sumar Un litro para Carpoolear.',
+        unLitroAdminNeedsPaymentTitle:
+            'Este viaje necesita el aporte de Un litro para Carpoolear',
+        unLitroAdminNeedsPaymentBody:
+            'Todavía no es visible para el resto de las personas. Se publica cuando se acredite el aporte.',
+        tripContributionBreakdownFuel: '{liters} litros de combustible premium',
+        tripContributionBreakdownTollsLabel: 'Peajes ({percent}%)',
+        tripContributionBreakdownTripTotal: 'Total del viaje',
+        tripContributionBreakdownOccupantsSplit:
+            'Entre {count} personas (vos incluido)',
+        tripContributionBreakdownPerPersonLabel: 'Por persona',
+        tripContributionHowCalculatedExplainer:
+            'La contribución promedio se calcula en función del recorrido, los peajes, Un litro para Carpoolear y el consumo de combustible, tomando como referencia un vehículo promedio con un consumo de 8 L cada 100 km en ruta.',
+        tripContributionHowCalculatedExplainerWithoutUnLitro:
+            'La contribución promedio se calcula en función del recorrido, los peajes y el consumo de combustible, tomando como referencia un vehículo promedio con un consumo de 8 L cada 100 km en ruta.',
+        tripContributionTankTip:
+            'Si tenés dudas sobre el consumo real de tu vehículo, la forma más precisa de calcularlo es llenar el tanque antes de salir y volver a llenarlo al llegar: la diferencia entre ambas cargas corresponde al combustible utilizado durante el viaje.',
         tripContributionBreakdownFuelLiter:
             'Costo de 1L de nafta: $ {amount}',
         tripContributionBreakdownLiters:
@@ -2549,7 +3091,7 @@ const messages = {
             'Costo de nafta para trayecto: $ {pricePerLiter} x {liters}L = $ {amount}',
         tripContributionBreakdownTolls:
             'Estimación de peajes: $ {amount} ({percent}%)',
-        tripContributionBreakdownSellado: 'Sellado de viaje: $ {amount}',
+        tripContributionBreakdownSellado: 'Un litro para Carpoolear: $ {amount}',
         tripContributionBreakdownSelladoBonificado: 'Bonificado',
         tripContributionBreakdownTotal: 'Total: $ {fuel} + $ {tolls}',
         tripContributionBreakdownTotalWithSellado:
@@ -2568,6 +3110,7 @@ const messages = {
             'cómo se calcula la contribución por persona',
         tripContributionDivisionExplainerSuffix: ' para cada viaje.',
         tripCreationStepDescriptionQuestion: 'Preferencias y detalles',
+        tripCreationStepDescriptionQuestionPassenger: 'Detalles del viaje',
         tripCreationStepLastDetailsTitle: 'Revisá tu viaje',
         tripCreationStepLastDetailsSubtitle:
             'Antes de publicarlo, chequeá que esté todo bien.',
@@ -2579,12 +3122,14 @@ const messages = {
         tripPrefFriendsHelper:
             'Tus amigos de Carpoolear reservan sin que tengas que aprobar cada pedido.',
         tripPrefCommentsSection: 'Comentarios para los pasajeros',
+        tripPrefCommentsSectionPassenger: 'Comentarios para los conductores',
         tripReviewEdit: 'Editar',
         tripReviewSectionRoute: 'Recorrido',
         tripReviewSectionVehicle: 'Vehículo',
         tripReviewSectionSeats: 'Lugares disponibles',
         tripReviewSectionContribution: 'Aporte',
         tripReviewSectionPreferences: 'Preferencias',
+        tripReviewSectionDescription: 'Descripción',
         tripReviewSeatsCount: '{count} lugares',
         tripReviewContributionPerPerson: 'Contribución por persona',
         tripReviewPrefKids: 'Infancias',
@@ -2605,6 +3150,7 @@ const messages = {
         tripCreationStepLabelCar: 'Auto',
         tripCreationStepLabelSeats: 'Asientos',
         tripCreationStepLabelDescription: 'Preferencias',
+        tripCreationStepLabelDescriptionPassenger: 'Detalles',
         tripCreationStepLabelLastDetails: 'Revisar',
         tripCreationSuccessTitle: 'Viaje creado',
         tripCreationSuccessAllSet: '¡Todo listo!',
@@ -2621,8 +3167,17 @@ const messages = {
         tripCreationOr: 'o',
         tripCreationChooseTemplateTitle: 'Elegir plantilla de viaje',
         tripCreationChooseTemplatePlaceholder: 'Seleccionar plantilla',
+        tripContributionExcessModalTitle: 'Posible exceso de contribución',
+        tripContributionExcessModalBodyWarning:
+            'Detectamos un posible exceso de contribución. Te comentamos que está prohibido pedir una contribución mayor a la máxima estipulada, y de ser así, resultará en una suspensión de la cuenta.',
+        tripContributionExcessModalBodyApology:
+            'Si no es así, te pedimos disculpas, es un checkeo automático que puede fallar.',
+        tripContributionExcessModalBodyThanks: 'Muchas gracias por hacer Carpoolear más justo.',
+        tripContributionExcessModalConfirm: 'Entendido',
         tripCreationReplaceTemplateLabel: 'Elegí una plantilla para reemplazarla',
         tripCreationRouteDetails: 'Detalles del recorrido',
+        tripCreationRouteAlternativesHint:
+            'Tocá otra ruta en el mapa para elegirla.',
         tripCreationTotalPeopleLabel:
             'Personas que viajan en total (contándote)',
         tripCreationIncompleteTitle: 'Tenés un viaje incompleto',
@@ -2688,14 +3243,14 @@ const messages = {
             'Podés verificar tu cuenta de dos maneras:',
         identidadModalUnaOpcion:
             'Podés verificar tu cuenta de la siguiente manera:',
-        identidadModalAutoTitulo: 'Verificación automática',
+        identidadModalAutoTitulo: 'Verificación Automática',
         identidadModalAutoCostoEtiqueta: 'gratis',
         identidadModalAutoMp: 'Si tenés cuenta de Mercado Pago',
         identidadModalAutoGratis: 'Sin costo',
         identidadModalAutoInmediata: 'Verificación inmediata',
         identidadModalAutoPuedeEliminarMp:
-            'Luego de verificar, podés eliminar la integración con MP',
-        identidadModalManualTitulo: 'Verificación manual',
+            'Luego de verificar, podés eliminar la integración con MP.',
+        identidadModalManualTitulo: 'Verificación Manual',
         identidadModalManualCostoEtiqueta: 'con costo',
         identidadModalManualEquipo: 'Revisada por el equipo Carpoolear',
         identidadModalManualCosto: 'Tiene costo',
@@ -2722,7 +3277,7 @@ const messages = {
         identityValidationPageIntro:
             'Para una comunidad Carpoolear más segura, tenés que verificar tu cuenta.',
         identityValidationPageSummary:
-            'Una persona, una cuenta. Sin perfiles falsos. ',
+            'Una persona, una cuenta. Sin perfiles falsos.',
         identityValidationPageLearnMoreLink: 'Conocé todos los detalles',
         identityValidationPageTwoOptions: 'Tenés dos opciones para hacerlo:',
         identityValidationPageIntroEstoPermite: 'Esto permite',
@@ -2741,22 +3296,27 @@ const messages = {
             'podés editarlo acá',
         identityValidationMercadoPagoOwnershipWarningSuffix: '.',
         identityValidationMpConfirmLead:
-            'Antes de realizar la verificación, asegurate que el titular de la cuenta logueada en Mercado Pago coincida con el de Carpoolear.',
+            'Antes de avanzar con la verificación, tenés que cumplir con las siguientes condiciones:',
+        identityValidationMpConfirmConditionSession:
+            'Tener abierta la sesión de tu cuenta de Mercado Pago en el navegador de este dispositivo.',
         identityValidationMpConfirmName:
-            'El nombre completo debe coincidir en Carpoolear y Mercado Pago.',
+            'El nombre completo y DNI debe coincidir en Carpoolear y Mercado Pago.',
+        identityValidationMpConfirmHelpPrefix:
+            '¿Necesitás ayuda para poder terminar tu verificación contra Mercado Pago? ',
+        identityValidationMpConfirmHelpLink: 'Generá un ticket',
         identityValidationMpConfirmContinue: 'Continuar con la verificación',
         identityValidationMpConfirmEditProfile: 'Editar mis datos de Carpoolear',
         identityValidationAutoCardDesc:
-            'Sólo si tenés cuenta de Mercado Pago. El sistema contrasta los datos con RENAPER.',
+            'El sistema verifica tus datos con RENAPER a través de Mercado Pago. Si la verificación falla por datos incorrectos o un inconveniente técnico, contactá a la Mesa de Ayuda de Carpoolear. Si no podemos resolverlo, vas a tener que realizar la verificación manual.',
         identityValidationManualCardDesc:
-            '¿No tenés Mercado Pago? Subí tu documentación y la revisamos.',
+            'Subí tu documentación y la revisamos.',
         identityValidationAutoBadgeFree: 'Gratis',
-        identityValidationAutoBadgeInstant: 'Al instante',
+        identityValidationAutoBadgeInstant: 'Sin demora',
         identityValidationManualBadgeTime: 'Hasta 48hs.',
         identityValidationCostLine: 'Costo: {cost}',
         identityValidationTimeLine:
             'Tiempo de verificación: hasta 48 hs hábiles',
-        solicitarVerificacionManual: 'Solicitar verificación manual',
+        solicitarVerificacionManual: 'Solicitar Verificación Manual',
         validadoEl: 'Verificado el',
         validarConMercadoPago: 'Verificar con Mercado Pago',
         validarConMercadoPagoDesc:
@@ -2849,14 +3409,16 @@ const messages = {
         identityValidationRejectionSupportWarningDniMismatchTail:
             ' así te ayudamos a resolverlo.',
         identityValidationRejectionSupportWarningBothMismatch:
-            'Parece que no coincide tu nombre ni DNI, revisá si usaste una cuenta de Mercado Pago del mismo titular que la de Carpoolear. Si necesitás modificar tu nombre y/o DNI de tu cuenta Carpoolear podes hacerlo editando tu perfil. Si tenés cuenta duplicada en Carpoolear, creá un ticket de Mesa de Ayuda así te ayudamos a normalizar tu cuenta y puedas terminar el proceso de verificación.',
+            'Parece que no coincide tu nombre ni DNI, revisá si usaste una cuenta de Mercado Pago del mismo titular que la de Carpoolear. Si necesitás modificar tu nombre y/o DNI de tu cuenta Carpoolear podes hacerlo editando tu perfil. ¿Te sigue fallando la verificación? Creá un ticket de Mesa de Ayuda así revisamos tu problema.',
         identityValidationRejectionSupportWarningBothMismatchParagraph1:
             'Parece que no coincide tu nombre ni DNI, revisá si usaste una cuenta de Mercado Pago del mismo titular que la de Carpoolear.',
         identityValidationRejectionSupportWarningBothMismatchParagraph2Lead:
-            'Si necesitás modificar tu nombre y/o DNI de tu cuenta Carpoolear podes hacerlo editando tu perfil. Si tenés cuenta duplicada en Carpoolear, ',
+            'Si necesitás modificar tu nombre y/o DNI de tu cuenta Carpoolear podes hacerlo editando tu perfil. ¿Te sigue fallando la verificación? ',
         identityValidationRejectionSupportWarningBothMismatchParagraph2Tail:
-            ' así te ayudamos a normalizar tu cuenta y puedas terminar el proceso de verificación.',
+            ' así revisamos tu problema.',
         identityValidationMismatchSupportTicketCta: 'creá un ticket de Mesa de Ayuda',
+        identityValidationMismatchSupportTicketCtaBothMismatch:
+            'Creá un ticket de Mesa de Ayuda',
         identityValidationRejectionReasonLabel: 'Razón de rechazo',
         identityValidationAdminReviewNoteLabelApproved: 'Mensaje del equipo',
         identityValidationAdminReviewNoteLabelPending: 'Mensaje del equipo',
@@ -2877,6 +3439,10 @@ const messages = {
         comoHacerPagoQRComputadoraLink: 'www.carpoolear.com.ar/app',
         comoHacerPagoQRComputadoraSuffix:
             ' desde un navegador. Luego vas a la verificación de cuenta y apretás para generar pago con el QR. Ahora escanealo con tu celular desde cualquier billetera virtual.',
+        comoHacerPagoQRComputadoraSuffixAportar:
+            ' desde un navegador. Luego vas a Aportar y apretás para generar pago con el QR. Ahora escanealo con tu celular desde cualquier billetera virtual.',
+        comoHacerPagoQRComputadoraSuffixUnLitro:
+            ' desde un navegador. Luego vas a tu viaje y apretás para generar el aporte con el QR. Ahora escanealo con tu celular desde cualquier billetera virtual.',
         manualValidationPayIntro1:
             'Primero deberás realizar el pago de la verificación manual, que tiene un costo de {cost}.',
         manualValidationPayIntro2:
@@ -3050,6 +3616,7 @@ const messages = {
         quitarSolicitudAmigo: 'Quitar',
         quitarAmigo: 'Quitar amistad',
         invitarAmigos: 'Invitar a amistades',
+        invitar: 'Invitar',
         recibirAlertasViajeAmigo: 'Recibir alertas de viaje de {name}',
         detenerAlertasViajeAmigo:
             'No recibir más alertas de viaje de {name}',
@@ -3065,7 +3632,7 @@ const messages = {
         invitarATodosMisAmigos: 'Invitar a todas mis amistades',
         invitarAmigosAlViaje: 'Invitar amistades al viaje',
         invitarAmigosSelladoPendiente:
-            'Una vez que pagues el sellado vas a poder invitar a tus amistades',
+            'Una vez que aportes Un litro para Carpoolear vas a poder invitar a tus amistades',
         viajesDeMisAmigos: 'Viajes de mis amistades',
         otrosViajes: 'Otros viajes',
         tenesInvitacionesAmigosClickParaVerlas:
@@ -3099,16 +3666,16 @@ const messages = {
         sabado: 'Sa',
         domingo: 'Do',
         aceptar: 'Aceptar',
-        pagoFallo: 'PAGO FALLÓ',
+        pagoFallo: 'APORTE FALLÓ',
         viajeNoVisiblePagoFallo:
-            'Este viaje aún no es visible para el resto de los usuarios. El pago del Sellado de Viaje falló, intentalo de nuevo.',
+            'Este viaje aún no es visible para el resto de los usuarios. El aporte de Un litro para Carpoolear falló, intentalo de nuevo.',
         pagarSelladoViaje:
-            'Hacé click en el botón para pagar el Sellado de Viaje ({amount} en Mercado Pago).',
-        pagoRapiPago: 'PAGO EN RAPI PAGO',
+            'Hacé click en el botón para aportar Un litro para Carpoolear ({amount} en Mercado Pago).',
+        pagoRapiPago: 'APORTE EN RAPI PAGO',
         viajeNoVisibleRapiPago:
-            'Este viaje aún no es visible para el resto de los usuarios. Una vez que pagues el Sellado de Viaje en Rapi Pago, la gente podrá verlo.',
+            'Este viaje aún no es visible para el resto de los usuarios. Una vez que aportes Un litro para Carpoolear en Rapi Pago, la gente podrá verlo.',
         viajeNoVisible:
-            'Este viaje aún no es visible para el resto de los usuarios. Una vez que pagues el Sellado de Viaje, la gente podrá verlo.',
+            'Este viaje aún no es visible para el resto de los usuarios. Una vez que aportes Un litro para Carpoolear, la gente podrá verlo.',
         carpoodatosAntesSolicitud:
             'Antes de mandar solicitud de asiento, mandale mensaje a la otra persona para coordinar todo lo vinculado al viaje: punto de encuentro, punto de llegada,tamaño de bolsos, contribución para combustible y peajes, etc.',
         carpoodatosCompromisoViaje:
@@ -3120,6 +3687,8 @@ const messages = {
         noVolverAMostrarMensaje: 'No volver a mostrar mensaje',
         enviarMensaje: 'Enviar mensaje',
         solicitarAsiento: 'Solicitar asiento',
+        escribeUnMensajeParaSolicitarAsiento:
+            'Escribí un mensaje para solicitar un asiento',
         carpoodatosAntesConfirmar:
             'Antes de solicitar asiento, revisá el detalle del viaje y coordiná :',
         carpoodatosAntesConfirmarBullet1:
@@ -3186,6 +3755,10 @@ const messages = {
         miembroHaceUnDia: 'Miembro hace 1 día',
         usuarioVerificado: 'Usuario verificado',
         sobreMi: 'Sobre mí',
+        miembroClubCarpoolearTitulo: 'Integrante del Club Carpoolear',
+        miembroClubCarpoolearSub:
+            'Esta persona ayuda a mantener a Carpoolear andando :) {link}',
+        miembroClubCarpoolearQueEsEsto: '¿Qué es esto?',
         identidadVerificadaTitulo: 'Identidad verificada',
         identidadVerificadaSub: 'Verificó su DNI con Carpoolear',
         identidadNoVerificadaTitulo: 'Identidad no verificada',
@@ -3217,7 +3790,7 @@ const messages = {
         publicarUnViajeCompartir:
             'Publicar un viaje para compartir en Apalan-car',
         tripShareMessage:
-            'Te comparto mi viaje en Apalan-car para el {day} {time} a {destination}',
+            'Te comparto mi viaje en Apalan-car para el {day} a las {time}hs de {origin} a {destination}',
         compartirPlataforma:
             'Apalan-car: plataforma para compartir viajes en autos',
         estoyEnMovil: 'Estoy en móvil',
@@ -3230,7 +3803,7 @@ const messages = {
         calculadoEnBaseNaftaBase:
             'Calculado en base a nafta premium, auto promedio de consumo 8L/100km y peajes incluídos',
         calculadoEnBaseNaftaSelladoSuffix:
-            ' y Sellado de Viaje incluídos (si aplica)',
+            ' y Un litro para Carpoolear incluídos (si aplica)',
         viajesDeConductoresPlataforma: 'Viajes de conductores en la plataforma',
         mes: 'Mes',
         cantidad: 'Cantidad',
@@ -3258,6 +3831,7 @@ const messages = {
         eMail: 'E-mail',
         notaPrivada: 'Nota privada',
         notaPrivadaSoloAdmins: 'Nota privada (sólo la ven los administradores)',
+        suspenderUsuario: 'Suspender usuario',
         adminManualIdentityEditState: 'Editar estado (admin)',
         adminManualIdentityEditStateHint:
             'Corrección manual de pagado y estado de revisión. No envía notificaciones al usuario.',
@@ -3324,6 +3898,7 @@ const messages = {
             'Su cuenta ya fue verificada; para editar el nombre contacte a la mesa de ayuda.',
         ultimaConexion: 'Última conexión:',
         verMasMensajes: 'Ver más mensajes',
+        messagesRetentionNote: 'Los mensajes de más de {period} son eliminados automáticamente.',
         escribirMensaje: 'Escribir mensaje...',
         enterNuevaLinea: 'Enter = nueva línea',
         ctrlEnterEnviar: 'Ctrl+Enter = enviar',
@@ -3381,9 +3956,8 @@ const messages = {
         noCoincideCampos: 'No coincide los campos',
         emailEnviadoConIndicaciones:
             'Se ha enviado un email a su casilla de correo con las indicaciones para restablecer su contraseña.',
-        instalarAppIos: 'Instalar App en iOS',
-        selladoViaje: 'Sellado de viaje',
-        faltaPagarSellado: 'Falta pagar Sellado',
+        selladoViaje: 'Un litro para Carpoolear',
+        faltaPagarSellado: 'Falta aportar 1L para Carpoolear',
         horaPlaceholder: 'Hora (12:00)',
         buscarContacto: 'Buscar contacto',
         buscarPersonas: 'Buscar personas',
@@ -3418,24 +3992,18 @@ const messages = {
             'Parece que no aceptaste los permisos para que te podamos enviar notificaciones (en nuevos mensajes, etc.) en este dispositivo , presioná el botón si querés hacerlo:',
         otorgarPermisos: 'Otorgar permisos',
         noMostrarDeNuevo: 'No mostrar de nuevo',
+        descargaLaApp: 'Descargá la app de Carpoolear',
+        descargaLaAppTexto:
+            'Recibí notificaciones de mensajes y viajes al instante y tené Carpoolear siempre a mano.',
+        ahoraNo: 'Ahora no',
+        disponibleEnGooglePlay: 'Disponible en Google Play',
+        descargarEnAppStore: 'Descargar en App Store',
         elegirPropiaAventuraSoloMensual:
             'Elegí tu propia aventura (solo mensual)',
-        instalarApp: 'Instalar App',
-        instalarWebAppPWA:
-            'Instalá la web app (PWA) para tener notificaciones en tu celular/PC ante cualquier novedad.',
-        instalarAppEnIos: 'Instalar App en iOS',
-        instalarAppEnIosInstrucciones:
-            'Para instalar Carpoolear en tu iPhone o iPad:\n\n<strong style="color: red;">1. Ingresar a navegador Safari</strong>\n 2. Toca el botón Compartir (cuadrado con flecha hacia arriba)\n3. Desplázate hacia abajo y selecciona "Agregar a inicio"\n4. Toca "Añadir" para confirmar\n\n¡Listo! Ahora tendrás notificaciones y acceso rápido como cualquier app en tu teléfono.',
         ticketEstadoEsperandoTuRespuesta: 'Esperando tu respuesta',
         esperaUsuarioResponda: 'Esperando a que el usuario responda al mensaje',
         notificacionesPermitidas: 'Notificaciones permitidas',
         notificacionesDenegadas: 'Notificaciones denegadas',
-        previeneMiniBarraInformacion:
-            'Previene a la mini barra de información que aparezca en smartphones',
-        guardaEventoDispareMasTarde:
-            'Guarda el evento para que se dispare más tarde',
-        actualizarIUNotificarUsuario:
-            'Actualizar la IU para notificarle al usuario que se puede instalar tu PWA',
         pendienteNoSeLimpiaBuscador:
             'Pendiente, no se limpia el buscador, si los search params están vacios',
         seHaEnviadoEmailIndicacionesRestablecerContrasena:
@@ -3467,6 +4035,83 @@ const messages = {
         adminActionLogsDetails: 'Detalles',
         adminActionLogsEmpty: 'No hay acciones registradas.',
         adminActionLogsAllActions: 'Todas las acciones',
+        adminNavReporteVerificaciones: 'Reporte de verificaciones',
+        adminNavReporteVerificacionesManuales: 'Reporte verificaciones manuales',
+        adminMvcrTitulo: 'Reporte verificaciones manuales',
+        adminMvcrIntro: 'Cantidad de verificaciones manuales aprobadas por administrador en el período elegido.',
+        adminMvcrFiltros: 'Filtros del reporte',
+        adminMvcrDesde: 'Desde',
+        adminMvcrHasta: 'Hasta',
+        adminMvcrPresetEsteMes: 'Este mes',
+        adminMvcrPresetMesPasado: 'Mes pasado',
+        adminMvcrColumnAdmin: 'Administrador',
+        adminMvcrColumnCount: 'Verificaciones completadas',
+        adminMvcrCargando: 'Cargando reporte…',
+        adminMvcrErrorCarga: 'No se pudo cargar el reporte.',
+        adminMvcrReintentar: 'Reintentar',
+        adminMvcrSinDatos: 'No hay verificaciones aprobadas en el rango elegido.',
+        adminIvrTitulo: 'Reporte de verificaciones de identidad',
+        adminIvrDescripcion: 'Intentos de verificación de cuenta por período: cómo terminan y cuántas personas quedan sin verificar después de un fallo con Mercado Pago.',
+        adminIvrNotaDatosDesde: 'Los datos se registran desde el {date}. Antes de esa fecha los períodos aparecen en cero.',
+        adminIvrFiltros: 'Filtros del reporte',
+        adminIvrDesde: 'Desde',
+        adminIvrHasta: 'Hasta',
+        adminIvrAgruparPor: 'Agrupar por',
+        adminIvrAgruparMes: 'Mes',
+        adminIvrAgruparSemana: 'Semana',
+        adminIvrAgruparDia: 'Día',
+        adminIvrMetodo: 'Método',
+        adminIvrMetodoTodos: 'Todos',
+        adminIvrMetodoManual: 'Manual',
+        adminIvrMetodoMercadoPago: 'Mercado Pago',
+        adminIvrPlataforma: 'Plataforma',
+        adminIvrPlataformaTodas: 'Todas',
+        adminIvrSuperficie: 'Superficie',
+        adminIvrVersionApp: 'Versión de la app',
+        adminIvrNotaFiltrosCliente: 'Los intentos manuales no registran plataforma, superficie ni versión de la app: con estos filtros aparecen en cero.',
+        adminIvrErrorFechasRequeridas: 'Elegí las fechas desde y hasta.',
+        adminIvrErrorRangoInvalido: 'La fecha hasta tiene que ser igual o posterior a la fecha desde.',
+        adminIvrCargando: 'Cargando reporte…',
+        adminIvrErrorCarga: 'No se pudo cargar el reporte.',
+        adminIvrReintentar: 'Reintentar',
+        adminIvrSinDatos: 'No hay intentos de verificación en el rango elegido.',
+        adminIvrIntentosTotales: 'Intentos totales',
+        adminIvrIntentosManuales: 'Intentos manuales',
+        adminIvrIntentosMercadoPago: 'Intentos con Mercado Pago',
+        adminIvrSeccionManual: 'Verificación manual',
+        adminIvrSeccionManualAyuda: 'Un intento por cada solicitud manual pagada.',
+        adminIvrInconclusasAyuda: 'Inconclusas: no terminaron en aprobación ni rechazo y no esperan a un admin (por ejemplo, pagaron y nunca enviaron los documentos, o se pidió información y nunca la reenviaron).',
+        adminIvrSeccionAutomatica: 'Verificación automática (Mercado Pago)',
+        adminIvrSeccionAutomaticaAyuda: 'Un intento por cada inicio de conexión (OAuth) con Mercado Pago.',
+        adminIvrResultado: 'Resultado',
+        adminIvrCantidad: 'Cantidad',
+        adminIvrPorcentaje: '%',
+        adminIvrAprobadas: 'Aprobadas',
+        adminIvrRechazadas: 'Rechazadas',
+        adminIvrInconclusas: 'Inconclusas',
+        adminIvrPendientesDeRevision: 'Pendientes de revisión',
+        adminIvrError: 'Error',
+        adminIvrCanceladas: 'Canceladas',
+        adminIvrAbandonadas: 'Abandonadas',
+        adminIvrSeccionPeriodos: 'Detalle por período',
+        adminIvrPeriodoMes: 'Mes',
+        adminIvrPeriodoSemana: 'Semana (lunes)',
+        adminIvrPeriodoDia: 'Día',
+        adminIvrIntentos: 'Intentos',
+        adminIvrSeccionFunnel: 'Qué pasa después de un fallo con Mercado Pago',
+        adminIvrFunnelAyuda: 'Personas cuyo intento con Mercado Pago en el rango fue rechazado o terminó en error, y si después se verificaron de otra forma.',
+        adminIvrFunnelUsuariosFallidos: 'Personas con un intento fallido',
+        adminIvrFunnelResueltos: 'Verificadas después',
+        adminIvrFunnelSinResolver: 'Sin verificar',
+        adminIvrFunnelFallosSinUsuario: 'Fallos sin usuario (no se pueden seguir)',
+        adminIvrFunnelMercadoPago: 'Reintento con Mercado Pago',
+        adminIvrFunnelManual: 'Validación manual',
+        adminIvrFunnelRechazoMpAprobado: 'Un admin aprobó el rechazo de Mercado Pago',
+        adminIvrFunnelEdicionAdmin: 'Edición del perfil por un admin',
+        adminIvrFunnelResolucion: 'Resolución',
+        adminIvrGraficoManual: 'Resultados de la verificación manual por período',
+        adminIvrGraficoAutomatica: 'Resultados de Mercado Pago por período',
+        adminIvrGraficoFunnel: 'Resolución de los fallos con Mercado Pago',
         adminDashboardTitle: 'Tablero',
         adminDashboardManualVerifications: 'Verificaciones manuales pendientes',
         adminDashboardSupportTickets: 'Tickets de soporte pendientes',
@@ -3500,12 +4145,38 @@ const messages = {
         adminNavUsuarios: 'Usuarios',
         adminNavViajes: 'Viajes',
         adminNavExcesoContribucion: 'Exceso de contribución',
+        adminNavDonaciones: 'Donaciones',
+        adminNavClubCarpoolear: 'Club Carpoolear',
+        adminDonaciones: 'Donaciones',
+        adminClubCarpoolear: 'Club Carpoolear',
+        columnaClub: 'Club',
+        miembrosActuales: 'Miembros actuales',
+        miembrosAnteriores: 'Miembros anteriores',
+        plan: 'Plan',
+        fechaIngreso: 'Fecha de ingreso',
+        fechaUltimoPago: 'Último pago',
+        fechaDeBaja: 'Fecha de baja',
+        totalDonado: 'Total donado',
+        todos: 'Todos',
+        aprobado: 'Aprobado',
+        pendiente: 'Pendiente',
+        noHayDonaciones: 'No hay donaciones.',
+        noHayMiembrosClub: 'No hay miembros del Club Carpoolear.',
         excesoContribucion: 'Exceso de contribución',
         soloRequierenAccion: 'Solo requieren acción',
         contribucion: 'Contribución',
+        contribucionMaximaColumna: 'Contribución máxima',
+        contribucionMaximaColumnaCorta: 'Cont. Máxima',
         contribucionPotencial: 'Contribución potencial',
         contribucionPromedio: 'Contribución promedio',
+        contribucionPromedioCorta: 'Cont. Promedio',
+        contribucionSolicitada: 'Contribución solicitada',
+        contribucionSolicitadaCorta: 'Cont. Solicitada',
         porcentajeExceso: 'Porcentaje exceso',
+        contribucionSospechada: 'Contribución sospechada',
+        contribucionSospechadaCorta: 'Cont. Sospechada',
+        ticketColumnaCorta: 'Ticket',
+        telefonoEnDescripcion: 'Teléfono en descripción',
         noDisponible: 'N/D',
         tieneNotas: 'Tiene notas?',
         noHayExcesoContribucion: 'No hay viajes con posible exceso de contribución.',
@@ -3573,6 +4244,10 @@ const messages = {
             'El comentario no puede estar vacío para los votos negativos.',
         ratePendingComentarioNoPuedeEstarVacioNeutral:
             'El comentario no puede estar vacío para los votos neutrales.',
+        ratePendingPaidMoreThanContribution: '¿Pagaste más de {amount}?',
+        ratePendingPaidMoreLegend:
+            'Esta información sólo la verá el equipo de Carpoolear, no será pública. Queremos hacer un Carpoolear más justo, y eso significa que sólo se dividan los gastos, que es el valor de la contribución por persona en el detalle del viaje. Si tuviste que pagar más, avisanos para poder avisarle a la persona que creó el viaje que sólo se pueden dividir gastos.',
+        ratePendingPaidMoreRequired: 'Respondé si pagaste más de la contribución.',
         rateItemPositiva: 'Positiva',
         rateItemNeutral: 'Neutral',
         rateItemNegativa: 'Negativa',
@@ -3638,6 +4313,8 @@ const messages = {
         coordinateTripYVueltaElDia: 'y vuelta el día',
         coordinateTripALas2: 'a las',
         coordinateTripMostrarDescripcionViaje: 'Mostrar descripción de viaje',
+        coordinateTripMessageBeforeSeatHint:
+            'Antes de cada viaje, enviá un mensaje a quien conduce para solicitar un\u00A0asiento en ese viaje.',
         groupChatTripTitle: 'Viaje {date} {hour}',
         groupChatButton: 'Chat grupal',
         groupChatViewParticipants: 'Ver participantes',
@@ -3646,6 +4323,7 @@ const messages = {
         groupChatUnmuteNotifications: 'Activar notificaciones',
         groupChatNotificationsOn: 'Notificaciones activadas',
         groupChatNotificationsOff: 'Notificaciones silenciadas',
+        chatCerrado: 'El viaje ya terminó por lo que el chat no está disponible.',
         solicitudFueEnviada: 'La solicitud fue enviada.',
         teHasSubidoAlViaje: 'Te has subido al viaje.',
         yaSubidoMismoViaje:
@@ -3686,6 +4364,7 @@ const messages = {
         adminUsuariosEdicionGuardada: 'Cambios guardados.',
         adminUsuariosEdicionError: 'No se pudieron guardar los cambios.',
         adminUsuariosCalificacion: 'Calificación',
+        adminUsuariosCalificacionPendiente: 'Pendiente',
         adminUsuariosRespuesta: 'Respuesta',
         adminUsuariosComentario: 'Comentario',
         adminUsuariosEditarFila: 'Editar',
@@ -3703,6 +4382,8 @@ const messages = {
         ocultarContrasena: 'Hide password',
         documento: 'ID number',
         numeroDniOPasaporte: 'DNI or passport number',
+        tipoDocumento: 'Document type',
+        pasaporte: 'Passport',
         doc: 'ID',
         soporte: 'Help desk',
         navegacionAdministracion: 'Administration navigation',
@@ -3785,6 +4466,7 @@ const messages = {
         filtroTicketsTodasPrioridades: 'All priorities',
         filtroTicketsRequiereRespuesta: 'Needs team reply',
         filtroTicketsAbiertos: 'Open tickets only',
+        filtroTicketsAsignadosAMi: 'Tickets assigned to me',
         ticketsVerificacionCuenta: 'Verification tickets',
         asignarmeTicket: 'Assign ticket to me',
         desasignarmeTicket: 'Unassign ticket from me',
@@ -3794,8 +4476,15 @@ const messages = {
         errorAsignandoTicket: 'Could not assign ticket',
         errorDesasignandoTicket: 'Could not unassign ticket',
         ticketAsignadoAOtroAdmin: 'This ticket is assigned to {name}. You cannot reply until it is unassigned.',
+        confirmarReasignarmeTicket:
+            'This ticket is assigned to {name}. Are you sure you want to remove their assignment and assign it to yourself?',
         maximo3Imagenes: 'Up to 3 images per ticket or reply',
+        maximoImagenesTicket: 'Up to {count} images per ticket or reply',
         adjuntarImagenes: 'Attach images',
+        quitarImagenAdjunta: 'Remove image from list',
+        ticketAdjuntosLimiteAlcanzado: 'You already attached the maximum of {max} images.',
+        ticketAdjuntosSoloSeAgregaron:
+            'Only {added} image(s) were added; the maximum is {max}.',
         ticketTypeBug: 'Bug report',
         ticketTypeContact: 'Contact',
         ticketTypeSuggestion: 'Suggestion',
@@ -3804,6 +4493,18 @@ const messages = {
         ticketTypeAccountRecovery: 'Account recovery/Duplicate account',
         ticketTypeExcessContribution: 'Excess contribution',
         crearTicketSoporte: 'Create help desk ticket',
+        excessContributionTemplatedTicketButton: 'Create templated ticket',
+        excessContributionTicketTemplateFirst: '1st offense',
+        excessContributionTicketTemplateSecond: '2nd offense',
+        excessContributionTicketTemplateThird: '3rd offense',
+        excessContributionTicketAlreadyExists:
+            'This trip already has an excess contribution ticket',
+        excessContributionTicketView: 'View excess contribution ticket',
+        confirmarSuspenderUsuarioExcesoContribucion:
+            'Are you sure you want to suspend this user? It takes effect immediately and will hide their pending trips, if any.',
+        excessContributionSuspendForbidden:
+            'You do not have permission to suspend users when creating this ticket.',
+        ticketCreadoCorrectamente: 'Ticket created successfully.',
         adminUsuarioTieneTicketsSoporte: 'This user has {count} associated support ticket(s).',
         adminUsuarioVerTicketsSoporte: 'View support tickets ({count})',
         crearNuevoTicketMesaAyuda: 'Create new help desk ticket',
@@ -3814,6 +4515,33 @@ const messages = {
         changelogModalOk: 'OK',
         changelogModalViewPrevious: 'View previous changes',
         adminNavChangelog: 'Changelog',
+        adminNavReporteIngresos: 'Income report',
+        adminIrTitulo: 'Income report',
+        adminIrIntro:
+            'Revenue collected in the period. The Carpoolear total reflects a 10% STS share on un litro, donations, and club.',
+        adminIrFiltros: 'Report filters',
+        adminIrDesde: 'From',
+        adminIrHasta: 'To',
+        adminIrPresetEsteMes: 'This month',
+        adminIrPresetMesPasado: 'Last month',
+        adminIrCargando: 'Loading report…',
+        adminIrErrorCarga: 'The report could not be loaded.',
+        adminIrReintentar: 'Retry',
+        adminIrSinDatos: 'No data for the selected period.',
+        adminIrColumnLine: 'Line',
+        adminIrColumnCount: 'Count',
+        adminIrColumnAmount: 'Amount',
+        adminIrColumnNote: 'Note',
+        adminIrLine_un_litro_sellado: 'Un litro para Carpoolear - gross',
+        adminIrLine_un_litro_sellado_carpoolear: 'Un litro para Carpoolear - net',
+        adminIrLine_donation_once: 'One-off donation - gross',
+        adminIrLine_donation_once_carpoolear: 'One-off donation - net',
+        adminIrLine_club_carpoolear: 'Club Carpoolear - gross',
+        adminIrLine_club_carpoolear_neto: 'Club Carpoolear - net',
+        adminIrLine_manual_identity_gross: 'Manual verification - gross',
+        adminIrLine_manual_identity_carpoolear: 'Manual verification - net',
+        adminIrLine_TOTAL_gross_collected: 'Total gross collected',
+        adminIrLine_TOTAL_carpoolear_earnings: 'Total Carpoolear earnings',
         changelogVersion: 'Version',
         changelogContenido: 'Content',
         changelogVersionAyuda: 'Use semver (e.g. 3.2.3). Must match the app version to show once.',
@@ -3887,10 +4615,12 @@ const messages = {
         bienvenidoACarpoolear:
             'Welcome to Carpoolear! To join rides and create your own trips, you need to complete your profile.',
         completaTu: 'Complete your',
-        imagenPerfil: 'profile picture',
+        imagenPerfil: 'real profile photo',
         yTu: 'and your',
         descripcion: 'description',
         comenzarViajar: 'to start traveling.',
+        completaPerfilModalTitulo: 'Welcome to Carpoolear!',
+        completaPerfilModalCta: 'Got it',
         incentivoFoto:
             'Build trust with the rest of the Carpoolear community, use a photo of yourself and tell them a little about you. This increases your chances of someone wanting to share a ride with you.',
         nombreYapellido: 'Full name',
@@ -3912,6 +4642,8 @@ const messages = {
         tildaOpcionDatosVisibles:
             'Let anyone view your information. Leave this off to keep it private between you and your confirmed trip partners.',
         datosVisiblesCheck: 'Public data',
+        mostrarMiembroClubCarpoolear: 'Show that I am a Club Carpoolear member',
+        quieroSumarmeClubCarpoolear: 'I want to join Club Carpoolear',
         notificacionesPorCorreo: 'Receive notifications by email.',
         cambiarPassword: 'Change password',
         ingreseNuevaPassword: 'Enter your new password',
@@ -3946,6 +4678,8 @@ const messages = {
         liveLocationCopySuccess: 'Link copied',
         liveLocationStopSharing: 'Stop live location sharing',
         liveLocationPermissionDenied: 'We could not access your location. Check your device permissions.',
+        liveLocationGpsUnavailable:
+            'Not available on this device because GPS is missing',
         liveLocationBackgroundTitle: 'Carpoolear',
         liveLocationBackgroundMessage: 'Sharing your live location.',
         liveLocationWaitingForPosition: 'Waiting for location...',
@@ -3998,6 +4732,8 @@ const messages = {
         comoConductor: 'As a driver',
         comoPasajero: 'As a passenger',
         meComprometo: 'I commit to not profiting from the trip',
+        meComprometoNoCobrarSena:
+            'I commit not to charge passengers a deposit',
         meComprometoLucroTooltip:
             'By requesting a contribution above the maximum, the trip may be considered for-profit and therefore illegal passenger transport, potentially invalidating private car insurance and associated third-party coverage. Let’s have a good trip by taking care of each other :D',
         viajeColaborativoLead: 'This is a collaborative trip.',
@@ -4098,7 +4834,7 @@ const messages = {
         passwordNoCoincide: 'Password does not match',
         passwordActualizadaCorrectamente: 'Password updated successfully',
         perfilActualizadoCorrectamente: 'Profile updated successfully.',
-        debesImagenPerfil: 'You must upload a profile picture.',
+        debesImagenPerfil: 'You must upload a real profile photo.',
         errorDatos: 'Could not save data. Please try again.',
         nroDocYaRegistrado:
             'A user with this document number is already registered.',
@@ -4185,6 +4921,8 @@ const messages = {
         algunosDatosNoValidos: 'Some of the data entered is not valid.',
         teComprometesANoLucrar:
             'You must indicate that you commit to not profiting from the trip.',
+        teComprometesANoCobrarSena:
+            'You must indicate that you commit not to charge passengers a deposit.',
         viajesPasado:
             'Carpoolear does not allow trips to the past :), check the date and time of your trip.',
         fechaHoraLogicas:
@@ -4215,6 +4953,10 @@ const messages = {
         miembroHaceUnDia: 'Member for 1 day',
         usuarioVerificado: 'Verified user',
         sobreMi: 'About me',
+        miembroClubCarpoolearTitulo: 'Club Carpoolear member',
+        miembroClubCarpoolearSub:
+            'This person helps keep Carpoolear going :) {link}',
+        miembroClubCarpoolearQueEsEsto: 'What is this?',
         identidadVerificadaTitulo: 'Identity verified',
         identidadVerificadaSub: 'Verified their ID with Carpoolear',
         identidadNoVerificadaTitulo: 'Identity not verified',
@@ -4329,6 +5071,86 @@ const messages = {
         tripContributionSuggested: 'Average contribution: $ {amount}',
         tripContributionHowCalculated:
             'How is the average contribution calculated?',
+        unLitroName: 'One liter for Carpoolear',
+        unLitroWhatIsThis: '>> See all the details <<',
+        unLitroAppliesTitle: 'This trip contributes One liter for Carpoolear',
+        unLitroAppliesBody:
+            'It is a basic per-trip contribution that helps maintain and improve Carpoolear. It equals 1L of fuel and is added to fuel and toll expenses. The driver contributes it when creating the trip and it is split per seat along with other expenses. If no one joins, the contribution is saved for the next trip.',
+        unLitroClubMemberPromo:
+            'If you are part of Club Carpoolear, you do not contribute 1L for Carpoolear — join us!',
+        unLitroClubExemptTitle:
+            'As a Club Carpoolear member you do not contribute One liter for Carpoolear',
+        unLitroClubExemptThanks: 'Thanks for being part of Club Carpoolear!',
+        unLitroPageClubMemberThanks: 'Thanks for contributing!',
+        unLitroBonificadoBadge: 'Waived',
+        unLitroBonificadoTitle: 'This trip is waived',
+        unLitroBonificadoRemainingSingular:
+            'You have {remaining} trip left without One liter for Carpoolear. After that, 1 liter is added to the trip cost.',
+        unLitroBonificadoRemainingPlural:
+            'You have {remaining} trips left without One liter for Carpoolear. After that, 1 liter is added to the trip cost.',
+        unLitroComplimentaryCreateTitle: 'This time Carpoolear invites you.',
+        unLitroComplimentaryCreateBody:
+            'You had a trip where you contributed 1L for Carpoolear and could not share the cost, so on this trip that you would normally contribute, we are waiving it. Thank you for helping Carpoolear keep running and thank you for sharing your trips :)',
+        unLitroComplimentaryNextTripTitle: 'The next trip is on Carpoolear.',
+        unLitroComplimentaryNextTripBody:
+            'On this trip you contributed 1L for Carpoolear and could not share the cost, so on the next trip that you would normally contribute, we are waiving it. Thank you for helping Carpoolear keep running and thank you for sharing your trips :)',
+        unLitroModalTitle: 'What is One liter for Carpoolear?',
+        unLitroModalBody1:
+            'Carpoolear is a non-profit project sustained by volunteer work. On some routes (for now Rosario ↔ Buenos Aires), creating a trip adds 1 liter of fuel to the expenses, and that liter goes to Carpoolear.',
+        unLitroModalBody2:
+            'That liter helps keep the platform, the help desk and improvements running.',
+        unLitroModalBody3:
+            'The driver contributes it when publishing the trip, and it is split among everyone traveling, as if it were a toll.',
+        unLitroModalBody4:
+            'You have {freeTrips} waived trips to try the platform. After that, each trip on these routes adds the liter.',
+        unLitroReviewIncludes:
+            'Contribution per person · includes One liter for Carpoolear',
+        unLitroReviewPaidCaption:
+            'You contribute it when publishing. It is already included in the {amount} per person.',
+        unLitroSectionTitle: 'One liter for Carpoolear',
+        tripCreationContinueToPayment: 'Continue to contribute',
+        tripCreationStepLastDetailsSubtitleBeforePayment:
+            'Before continuing, check that everything looks good.',
+        unLitroPublishTitle: 'Publish your trip',
+        unLitroPendingPaymentBadge: 'Contribution pending',
+        unLitroTripCreatedHidden:
+            'Your trip is already created, but only you can see it. It is published as soon as the contribution is confirmed.',
+        unLitroChooseHowToPay: 'Choose how to contribute',
+        unLitroPayMercadoPago: 'Mercado Pago',
+        unLitroPayMercadoPagoHint: 'With your account or card',
+        unLitroPayQr: 'QR code',
+        unLitroPayQrHint: 'Scan it from your payments app',
+        unLitroPayOneLiter: 'Contribute 1L for Carpoolear',
+        unLitroPayLater: 'Contribute later',
+        unLitroBannerPending:
+            'Your trip is not visible yet. Contribute One liter for Carpoolear to publish it.',
+        unLitroBannerProcessing:
+            'The contribution is being processed. It will be ready soon and the trip will be public.',
+        unLitroBannerPayAmount: 'Contribute {amount}',
+        unLitroBannerRapipago:
+            'Your trip will be published when you contribute at RapiPago. We will notify you as soon as it is confirmed.',
+        unLitroBannerRapipagoAction: 'View code',
+        unLitroBannerFailed:
+            'We could not process the contribution. Your trip is still unpublished. Try again.',
+        unLitroBannerRetry: 'Retry',
+        unLitroBannerPublished:
+            'Contribution confirmed. Your trip is now visible to the whole community. Thanks for adding One liter for Carpoolear.',
+        unLitroAdminNeedsPaymentTitle:
+            'This trip still needs the One liter for Carpoolear contribution',
+        unLitroAdminNeedsPaymentBody:
+            'It is not visible to other people yet. It will be published when the contribution is confirmed.',
+        tripContributionBreakdownFuel: '{liters} liters of premium fuel',
+        tripContributionBreakdownTollsLabel: 'Tolls ({percent}%)',
+        tripContributionBreakdownTripTotal: 'Trip total',
+        tripContributionBreakdownOccupantsSplit:
+            'Among {count} people (you included)',
+        tripContributionBreakdownPerPersonLabel: 'Per person',
+        tripContributionHowCalculatedExplainer:
+            'The average contribution is calculated from the route, tolls, One liter for Carpoolear and fuel consumption, using an average vehicle that uses 8 L every 100 km on the highway.',
+        tripContributionHowCalculatedExplainerWithoutUnLitro:
+            'The average contribution is calculated from the route, tolls and fuel consumption, using an average vehicle that uses 8 L every 100 km on the highway.',
+        tripContributionTankTip:
+            'If you are unsure about your vehicle’s real consumption, the most accurate way to calculate it is to fill the tank before leaving and fill it again on arrival: the difference between both fills is the fuel used during the trip.',
         tripContributionBreakdownFuelLiter: 'Cost of 1L of fuel: $ {amount}',
         tripContributionBreakdownLiters:
             'Fuel for the route: {liters}L ({km}km)',
@@ -4338,7 +5160,7 @@ const messages = {
             'Fuel cost for the route: $ {pricePerLiter} x {liters}L = $ {amount}',
         tripContributionBreakdownTolls:
             'Estimated tolls: $ {amount} ({percent}%)',
-        tripContributionBreakdownSellado: 'Trip seal: $ {amount}',
+        tripContributionBreakdownSellado: 'One liter for Carpoolear: $ {amount}',
         tripContributionBreakdownSelladoBonificado: 'Waived',
         tripContributionBreakdownTotal: 'Total: $ {fuel} + $ {tolls}',
         tripContributionBreakdownTotalWithSellado:
@@ -4357,6 +5179,7 @@ const messages = {
             'how per-person contribution is calculated',
         tripContributionDivisionExplainerSuffix: ' for each trip.',
         tripCreationStepDescriptionQuestion: 'Preferences and details',
+        tripCreationStepDescriptionQuestionPassenger: 'Trip details',
         tripCreationStepLastDetailsTitle: 'Review your trip',
         tripCreationStepLastDetailsSubtitle:
             'Before publishing, check that everything looks right.',
@@ -4368,12 +5191,14 @@ const messages = {
         tripPrefFriendsHelper:
             'Your Carpoolear friends can book without you approving each request.',
         tripPrefCommentsSection: 'Comments for passengers',
+        tripPrefCommentsSectionPassenger: 'Comments for drivers',
         tripReviewEdit: 'Edit',
         tripReviewSectionRoute: 'Route',
         tripReviewSectionVehicle: 'Vehicle',
         tripReviewSectionSeats: 'Available seats',
         tripReviewSectionContribution: 'Contribution',
         tripReviewSectionPreferences: 'Preferences',
+        tripReviewSectionDescription: 'Description',
         tripReviewSeatsCount: '{count} seats',
         tripReviewContributionPerPerson: 'Contribution per person',
         tripReviewPrefKids: 'Children',
@@ -4394,6 +5219,7 @@ const messages = {
         tripCreationStepLabelCar: 'Car',
         tripCreationStepLabelSeats: 'Seats',
         tripCreationStepLabelDescription: 'Preferences',
+        tripCreationStepLabelDescriptionPassenger: 'Details',
         tripCreationStepLabelLastDetails: 'Review',
         tripCreationSuccessTitle: 'Trip created',
         tripCreationSuccessAllSet: 'All set!',
@@ -4410,8 +5236,17 @@ const messages = {
         tripCreationOr: 'or',
         tripCreationChooseTemplateTitle: 'Choose trip template',
         tripCreationChooseTemplatePlaceholder: 'Select a template',
+        tripContributionExcessModalTitle: 'Possible contribution excess',
+        tripContributionExcessModalBodyWarning:
+            'We detected a possible contribution excess. Please note that asking for a contribution higher than the stipulated maximum is prohibited and, if that is the case, it will result in an account suspension.',
+        tripContributionExcessModalBodyApology:
+            'If that is not the case, we apologize: this is an automatic check that can fail.',
+        tripContributionExcessModalBodyThanks: 'Thank you very much for making Carpoolear fairer.',
+        tripContributionExcessModalConfirm: 'Got it',
         tripCreationReplaceTemplateLabel: 'Choose a template to replace',
         tripCreationRouteDetails: 'Route details',
+        tripCreationRouteAlternativesHint:
+            'Tap another route on the map to choose it.',
         tripCreationTotalPeopleLabel:
             'Total people traveling (including you)',
         tripCreationIncompleteTitle: 'You have an incomplete trip',
@@ -4429,6 +5264,7 @@ const messages = {
         cerrarSesion: 'Log out',
         pedidosDeEliminacionDeCuenta: 'Account deletion requests',
         invitarAmigos: 'Invite friends',
+        invitar: 'Invite',
         recibirAlertasViajeAmigo: 'Receive trip alerts from {name}',
         detenerAlertasViajeAmigo: 'Stop receiving trip alerts from {name}',
         alertasViajeAmigoActivadas:
@@ -4444,7 +5280,7 @@ const messages = {
         invitarATodosMisAmigos: 'Invite all my friends',
         invitarAmigosAlViaje: 'Invite friends to the trip',
         invitarAmigosSelladoPendiente:
-            "Once you pay the sellado you'll be able to invite your friends",
+            "Once you contribute One liter for Carpoolear you'll be able to invite your friends",
         viajesDeMisAmigos: 'My friends trips',
         otrosViajes: 'Other trips',
         tenesInvitacionesAmigosClickParaVerlas:
@@ -4464,6 +5300,7 @@ const messages = {
         idioma: 'Language',
         preguntasFrecuentes: 'Frequently asked questions',
         divisionDeGastos: 'Trip cost sharing',
+        unLitroParaCarpoolear: 'One liter for Carpoolear',
         debug: 'Debug',
         debugMode: 'Debug mode',
         debugModeOn: 'On',
@@ -4480,7 +5317,7 @@ const messages = {
             'Verify your account with Mercado Pago (RENAPER).',
         identityValidationPageIntro:
             'For a safer Carpoolear community, you need to verify your account.',
-        identityValidationPageSummary: 'One person, one account. No fake profiles. ',
+        identityValidationPageSummary: 'One person, one account. No fake profiles.',
         identityValidationPageLearnMoreLink: 'See all the details',
         identityValidationPageTwoOptions: 'You have two options:',
         identityValidationPageIntroEstoPermite: 'This allows',
@@ -4490,16 +5327,16 @@ const messages = {
         identityValidationPageBullet3:
             'Build trust among people sharing trips.',
         identityValidationAutoCardDesc:
-            'Only if you have a Mercado Pago account. The system checks your data against RENAPER.',
+            'The system checks your data against RENAPER through Mercado Pago. If the verification fails due to incorrect data or a technical issue, contact the Carpoolear Help Desk. If we cannot resolve it, you will have to complete the manual verification.',
         identityValidationManualCardDesc:
-            "Don't have Mercado Pago? Upload your documents and we'll review them.",
+            "Upload your documents and we'll review them.",
         identityValidationAutoBadgeFree: 'Free',
-        identityValidationAutoBadgeInstant: 'Instant',
+        identityValidationAutoBadgeInstant: 'No delay',
         identityValidationManualBadgeTime: 'Up to 48hrs.',
         identityValidationCostLine: 'Cost: {cost}',
         identityValidationTimeLine:
             'Verification time: up to 48 business hours',
-        solicitarVerificacionManual: 'Request manual verification',
+        solicitarVerificacionManual: 'Request Manual Verification',
         validacionManual: 'Manual verification',
         validacionManualDescCorta:
             "If you don't want or can't use Mercado Pago, you can request manual verification (at a cost).",
@@ -4589,14 +5426,16 @@ const messages = {
         identityValidationRejectionSupportWarningDniMismatchTail:
             ' so we can help resolve it.',
         identityValidationRejectionSupportWarningBothMismatch:
-            'It looks like neither your name nor DNI matches. Check that you used a Mercado Pago account belonging to the same holder as your Carpoolear account. If you need to update your name and/or DNI on your Carpoolear account, you can do so by editing your profile. If you have a duplicate Carpoolear account, create a Help Desk ticket so we can help you consolidate your account and complete the verification process.',
+            'It looks like neither your name nor DNI matches. Check that you used a Mercado Pago account belonging to the same holder as your Carpoolear account. If you need to update your name and/or DNI on your Carpoolear account, you can do so by editing your profile. Is the verification still failing? Create a Help Desk ticket so we can look into your problem.',
         identityValidationRejectionSupportWarningBothMismatchParagraph1:
             'It looks like neither your name nor DNI matches. Check that you used a Mercado Pago account belonging to the same holder as your Carpoolear account.',
         identityValidationRejectionSupportWarningBothMismatchParagraph2Lead:
-            'If you need to update your name and/or DNI on your Carpoolear account, you can do so by editing your profile. If you have a duplicate Carpoolear account, ',
+            'If you need to update your name and/or DNI on your Carpoolear account, you can do so by editing your profile. Is the verification still failing? ',
         identityValidationRejectionSupportWarningBothMismatchParagraph2Tail:
-            ' so we can help you consolidate your account and complete the verification process.',
+            ' so we can look into your problem.',
         identityValidationMismatchSupportTicketCta: 'create a Help Desk ticket',
+        identityValidationMismatchSupportTicketCtaBothMismatch:
+            'Create a Help Desk ticket',
         identityValidationRejectionReasonLabel: 'Reason for rejection',
         identityValidationAdminReviewNoteLabelApproved: 'Message from the team',
         identityValidationAdminReviewNoteLabelPending: 'Message from the team',
@@ -4616,6 +5455,10 @@ const messages = {
         comoHacerPagoQRComputadoraLink: 'www.carpoolear.com.ar/app',
         comoHacerPagoQRComputadoraSuffix:
             ' in a browser. Then go to account verification and generate the QR payment. Scan it with your phone from any digital wallet.',
+        comoHacerPagoQRComputadoraSuffixAportar:
+            ' in a browser. Then go to Contribute and generate the QR payment. Scan it with your phone from any digital wallet.',
+        comoHacerPagoQRComputadoraSuffixUnLitro:
+            ' in a browser. Then go to your trip and generate the QR contribution. Scan it with your phone from any digital wallet.',
         manualValidationPayIntro1:
             'First you need to pay for manual verification, which costs {cost}.',
         manualValidationPayIntro2:
@@ -4732,14 +5575,14 @@ const messages = {
         identidadModalOpcionesTitulo:
             'You can verify your account in two ways:',
         identidadModalUnaOpcion: 'You can verify your account as follows:',
-        identidadModalAutoTitulo: 'Automatic verification',
+        identidadModalAutoTitulo: 'Automatic Verification',
         identidadModalAutoCostoEtiqueta: 'free',
         identidadModalAutoMp: 'If you have a Mercado Pago account',
         identidadModalAutoGratis: 'No cost',
         identidadModalAutoInmediata: 'Instant verification',
         identidadModalAutoPuedeEliminarMp:
-            'After verifying, you can remove the MP integration',
-        identidadModalManualTitulo: 'Manual verification',
+            'After verifying, you can remove the MP integration.',
+        identidadModalManualTitulo: 'Manual Verification',
         identidadModalManualCostoEtiqueta: 'paid',
         identidadModalManualEquipo: 'Reviewed by the Carpoolear team',
         identidadModalManualCosto: 'There is a cost',
@@ -4770,9 +5613,14 @@ const messages = {
         identityValidationMercadoPagoOwnershipWarningProfileLink: 'edit it here',
         identityValidationMercadoPagoOwnershipWarningSuffix: '.',
         identityValidationMpConfirmLead:
-            'Before verifying, make sure the account holder logged into Mercado Pago matches the Carpoolear account holder.',
+            'Before moving forward with verification, you must meet the following conditions:',
+        identityValidationMpConfirmConditionSession:
+            'Be logged into your Mercado Pago account in the browser.',
         identityValidationMpConfirmName:
-            'Your full name must match in Carpoolear and Mercado Pago.',
+            'Your full name and DNI must match in Carpoolear and Mercado Pago.',
+        identityValidationMpConfirmHelpPrefix:
+            'Need help finishing your verification against Mercado Pago? ',
+        identityValidationMpConfirmHelpLink: 'Create a ticket',
         identityValidationMpConfirmContinue: 'Continue with verification',
         identityValidationMpConfirmEditProfile: 'Edit my Carpoolear details',
         identidadNoValidada: 'Not verified',
@@ -4865,7 +5713,6 @@ const messages = {
         ingresaConCuenta: 'Log in with Email',
         debeActivarCuenta:
             'To log in you must activate your account, we have sent an activation link to your email so you can activate your account.',
-        instalar: 'Install',
         donar: 'Contribute',
         ingresar: 'Log in',
         loginEmailOrPhone: 'Email or phone',
@@ -4885,6 +5732,8 @@ const messages = {
         alIngresarFace: 'By logging in with Facebook you are accepting our',
         usuarioBanneado:
             'Your account has been deactivated by the Carpoolear team. Contact us at {adminEmail} to resolve the issue.',
+        cuentaDesactivadaMesaAyuda:
+            'Your account has been deactivated by the Carpoolear team. Check your Mesa de ayuda messages to see the reason and contact the Carpoolear team.',
         paraIngresarCuenta:
             'This account is not confirmed. You must activate it from your email, check your inbox/spam for an email from us. If you cannot find the email, contact us at {adminEmail}',
         emailOContra: 'Incorrect email or password.',
@@ -4967,6 +5816,9 @@ const messages = {
         referenciasDescripcion:
             'References are recommendations about the person, not about a specific trip within Carpoolear',
         buscar: 'Search',
+        limpiarFiltros: 'Clear filters',
+        buscarNombreOId: 'Name or ID',
+        buscarMpRechazoPlaceholder: 'Name, email, ID number, or ID',
         opcional: 'optional',
         pagoPendiente: 'Payment pending',
         pagoPendienteParaConfirmar: 'to confirm',
@@ -4983,6 +5835,68 @@ const messages = {
         elegiPropiaAventura: 'Choose your own adventure',
         conoceMasDonar: 'Learn more about contributions',
         continuarSinDonar: 'Continue without contributing',
+        donationAfterRatingHeroTitlePrimary: 'Your contribution',
+        donationAfterRatingHeroTitleAccent: 'is essential',
+        donationAfterRatingMissionLead:
+            'We want to keep being the best carpooling community in Argentina.',
+        donationAfterRatingMissionBody:
+            'Carpoolear is a collaborative non-profit project of the NGO STS Rosario. On the road since 2013, today it is the largest carpooling community in Argentina, made up of more than 450,000 people and more than 1500 trips a month. It takes a lot of work, and volunteering alone is no longer enough. That is why your contribution is important, so we can keep maintaining and improving Carpoolear the way we have been doing since we got out of the “Landslide Zone” in 2025.',
+        donationAfterRatingJoinPrefix: 'Join the',
+        donationAfterRatingJoinAccent: 'Carpoolear Club',
+        donationAfterRatingMonthlyBenefitsIntro:
+            'With your monthly contribution we can maintain and continue improving Carpoolear, and in return you get the following benefits for being part of it:',
+        donationAfterRatingBenefitPrioritySupportTitle: 'Priority support:',
+        donationAfterRatingBenefitPrioritySupportText:
+            'your Help Desk tickets will have priority.',
+        donationAfterRatingBenefitEarlyAccessTitle: 'Early access:',
+        donationAfterRatingBenefitEarlyAccessText:
+            'you\'ll be able to try new features before they come out.',
+        donationAfterRatingBenefitSemiannualReportTitle: 'Semiannual report:',
+        donationAfterRatingBenefitSemiannualReportText:
+            'every 6 months we\'ll send you an email telling you what we achieved thanks to your contribution.',
+        donationAfterRatingBenefitBadgeTitle: 'Pin:',
+        donationAfterRatingBenefitBadgeText:
+            'your profile will have a badge and you\'ll appear on a list of people who are part of the Carpoolear Club (if you want).',
+        donationAfterRatingMonthlyAmountIntro:
+            'I can contribute each month the equivalent of...',
+        donationAfterRatingJoinCommunityMonthly:
+            'I want to be part of the Carpoolear Club',
+        donationAfterRatingJoinCommunityMonthlyHint: 'cancel anytime',
+        donationAfterRatingOnceIntro:
+            'Can\'t commit to contributing every month? You can do it just once:',
+        donationAfterRatingOnceCta: 'I want to contribute just once',
+        donationAfterRatingVolunteerParagraph:
+            'Not in a position to contribute financially? Do you simply like getting your hands dirty? You can contribute your time {link}; we always need a hand in the different areas of the project.',
+        donationAfterRatingVolunteerLink: 'by joining our volunteers',
+        donationAfterRatingWordOfMouthIntro:
+            'Always remember that the simplest and most essential contribution is spreading the word. Yes, word of mouth is essential for the Carpoolear community to grow and for more trips to be shared:',
+        donationAfterRatingInstagramParagraph:
+            'If you use the virtual social networks {instagram} and {facebook}, share our posts/stories.',
+        donationAfterRatingInstagramLink: 'Instagram',
+        donationAfterRatingFacebookLink: 'Facebook',
+        donationAfterRatingWordOfMouthFaceToFace:
+            'Even better, the face-to-face social network… tell your friends and family about Carpoolear, tell them about that trip you shared, about the people you met, tell them that sharing is not crazy.',
+        donationAfterRatingSignOffGreeting: 'Have a good trip!',
+        donationAfterRatingSignOffTeam:
+            '{team} (also known as “La gente de Carpu”)',
+        donationAfterRatingSignOffTeamName: 'The Carpoolear Team',
+        donationAfterRatingContinueWithoutContributing:
+            'Continue without contributing',
+        donationAfterRatingClubLoginRequired:
+            'To be a Club Carpoolear member you need to be logged in to the app, we will redirect you',
+        donationAfterRatingClubLoginOk: 'Ok',
+        donationAfterRatingGuestOnceWarning:
+            "You're not logged in, so your contribution won't be linked to your account. We recommend logging in so we can identify you as a donor :)",
+        donationAfterRatingGuestOnceContinue: 'Contribute without signing in',
+        donationAfterRatingGuestOnceLogin: 'Sign in to Carpoolear',
+        clubCarpoolearWelcomePageTitle: 'Carpoolear Club',
+        clubCarpoolearWelcomeHeroTitlePrimary: 'You joined',
+        clubCarpoolearWelcomeHeroTitleAccent: 'the Carpoolear Club',
+        clubCarpoolearWelcomeResultFailed:
+            'We could not confirm your subscription. You can try again from Donate.',
+        clubCarpoolearWelcomeResultPending:
+            'Your subscription is pending confirmation. We will let you know when it is active.',
+        clubCarpoolearWelcomeGoToTrips: 'Go to trips',
         calificacionesPendientes: 'Pending ratings',
         noHayCalificacionesPendientes: 'No pending ratings',
         cargandoCalificaciones: 'Loading ratings',
@@ -5081,16 +5995,16 @@ const messages = {
         sabado: 'Sat',
         domingo: 'Sun',
         aceptar: 'Accept',
-        pagoFallo: 'PAYMENT FAILED',
+        pagoFallo: 'CONTRIBUTION FAILED',
         viajeNoVisiblePagoFallo:
-            'This trip is not yet visible to other users. The Trip Seal payment failed, please try again.',
+            'This trip is not yet visible to other users. The One liter for Carpoolear contribution failed, please try again.',
         pagarSelladoViaje:
-            'Click the button to pay for the Trip Seal ({amount} on Mercado Pago).',
-        pagoRapiPago: 'PAYMENT AT RAPI PAGO',
+            'Click the button to contribute One liter for Carpoolear ({amount} on Mercado Pago).',
+        pagoRapiPago: 'CONTRIBUTION AT RAPI PAGO',
         viajeNoVisibleRapiPago:
-            'This trip is not yet visible to other users. Once you pay the Trip Seal at Rapi Pago, people will be able to see it.',
+            'This trip is not yet visible to other users. Once you contribute One liter for Carpoolear at Rapi Pago, people will be able to see it.',
         viajeNoVisible:
-            'This trip is not yet visible to other users. Once you pay the Trip Seal, people will be able to see it.',
+            'This trip is not yet visible to other users. Once you contribute One liter for Carpoolear, people will be able to see it.',
         carpoodatosAntesSolicitud:
             'Before sending a seat request, send a message to the other person to coordinate everything related to the trip: meeting point, arrival point, bag size, contribution for fuel and tolls, etc.',
         carpoodatosCompromisoViaje:
@@ -5101,6 +6015,8 @@ const messages = {
             "Don't request a seat if you're not sure you're going to travel, many other people are also looking for the same trip as you. If something happens that prevents you from traveling, let the person you were going to share the trip with know as soon as possible.",
         noVolverAMostrarMensaje: 'Do not show message again',
         solicitarAsiento: 'Request seat',
+        escribeUnMensajeParaSolicitarAsiento:
+            'Write a message to request a seat',
         carpoodatosAntesConfirmar:
             'Before requesting a seat, review the trip details and coordinate:',
         carpoodatosAntesConfirmarBullet1:
@@ -5160,7 +6076,7 @@ const messages = {
         compartirEnWhatsApp: 'Share on WhatsApp',
         publicarUnViajeCompartir: 'Post a trip to share on Carpoolear',
         tripShareMessage:
-            "I'm sharing my Carpoolear trip on {day} at {time} to {destination}",
+            "I'm sharing my Carpoolear trip on {day} at {time} from {origin} to {destination}",
         compartirPlataforma: 'Carpoolear: platform to share car rides',
         estoyEnMovil: "I'm on mobile",
         contribucionPorPersona: 'Contribution per person',
@@ -5172,7 +6088,7 @@ const messages = {
         calculadoEnBaseNaftaBase:
             'Calculated based on premium gasoline, average car consumption 8L/100km and tolls included',
         calculadoEnBaseNaftaSelladoSuffix:
-            ' and Trip Seal included (if applicable)',
+            ' and One liter for Carpoolear included (if applicable)',
         viajesDeConductoresPlataforma: 'Driver trips on the platform',
         mes: 'Month',
         cantidad: 'Quantity',
@@ -5183,6 +6099,7 @@ const messages = {
         tripDetailPageTitle: 'Trip detail',
         tripDetailSection: 'Details',
         tripDetailDriverMessage: 'Driver message',
+        tripDetailPassengerMessage: 'Message from the person looking for a trip',
         tripDetailConditions: 'Characteristics',
         tripDetailJoined: 'Already joined',
         tripDetailStatDuration: 'Estimated time',
@@ -5232,6 +6149,7 @@ const messages = {
         eMail: 'E-mail',
         notaPrivada: 'Private note',
         notaPrivadaSoloAdmins: 'Private note (admins only)',
+        suspenderUsuario: 'Suspend user',
         adminManualIdentityEditState: 'Edit state (admin)',
         adminManualIdentityEditStateHint:
             'Manual override for paid and review status. Does not notify the user.',
@@ -5258,6 +6176,7 @@ const messages = {
             'Your account has been verified; to edit your name contact the help desk.',
         ultimaConexion: 'Last connection:',
         verMasMensajes: 'View more messages',
+        messagesRetentionNote: 'Messages older than {period} are automatically deleted.',
         escribirMensaje: 'Write message...',
         enterNuevaLinea: 'Enter = new line',
         ctrlEnterEnviar: 'Ctrl+Enter = send',
@@ -5313,9 +6232,8 @@ const messages = {
         noCoincideCampos: 'Fields do not match',
         emailEnviadoConIndicaciones:
             'An email has been sent to your inbox with instructions to reset your password.',
-        instalarAppIos: 'Install App on iOS',
-        selladoViaje: 'Trip seal',
-        faltaPagarSellado: 'Seal payment pending',
+        selladoViaje: 'One liter for Carpoolear',
+        faltaPagarSellado: 'Need to contribute 1L for Carpoolear',
         horaPlaceholder: 'Time (12:00)',
         buscarContacto: 'Search contact',
         buscarPersonas: 'Search people',
@@ -5333,23 +6251,18 @@ const messages = {
             'Enable notifications to get alerts for new messages and updates. Click below to proceed:',
         otorgarPermisos: 'Grant permissions',
         noMostrarDeNuevo: 'Do not show again',
+        descargaLaApp: 'Download the Carpoolear app',
+        descargaLaAppTexto:
+            'Get message and trip notifications instantly and keep Carpoolear always at hand.',
+        ahoraNo: 'Not now',
+        disponibleEnGooglePlay: 'Get it on Google Play',
+        descargarEnAppStore: 'Download on the App Store',
         elegirPropiaAventuraSoloMensual:
             'Choose your own adventure (monthly only)',
-        instalarApp: 'Install App',
-        instalarWebAppPWA:
-            'Install the web app (PWA) to receive notifications on your phone/PC for any updates.',
-        instalarAppEnIos: 'Install App on iOS',
-        instalarAppEnIosInstrucciones:
-            'To install Carpoolear on your iPhone or iPad:\n\n<strong style="color: red;">1. Open Safari browser</strong>\n 2. Tap the Share button (square with arrow pointing up)\n3. Scroll down and select "Add to Home Screen"\n4. Tap "Add" to confirm\n\nDone! Now you\'ll have notifications and quick access like any app on your phone.',
         ticketEstadoEsperandoTuRespuesta: 'Waiting for your reply',
         esperaUsuarioResponda: 'Waiting for the user to respond to the message',
         notificacionesPermitidas: 'Notifications allowed',
         notificacionesDenegadas: 'Notifications denied',
-        previeneMiniBarraInformacion:
-            'Prevents the mini information bar from appearing on smartphones',
-        guardaEventoDispareMasTarde: 'Saves the event to trigger later',
-        actualizarIUNotificarUsuario:
-            'Update the UI to notify the user that they can install your PWA',
         pendienteNoSeLimpiaBuscador:
             'Pending, the search is not cleared if the search params are empty',
         seHaEnviadoEmailIndicacionesRestablecerContrasena:
@@ -5381,6 +6294,83 @@ const messages = {
         adminActionLogsDetails: 'Details',
         adminActionLogsEmpty: 'No admin actions recorded.',
         adminActionLogsAllActions: 'All actions',
+        adminNavReporteVerificaciones: 'Verification report',
+        adminNavReporteVerificacionesManuales: 'Manual verifications report',
+        adminMvcrTitulo: 'Manual verifications report',
+        adminMvcrIntro: 'Approved manual identity verifications completed per admin in the selected period.',
+        adminMvcrFiltros: 'Report filters',
+        adminMvcrDesde: 'From',
+        adminMvcrHasta: 'To',
+        adminMvcrPresetEsteMes: 'This month',
+        adminMvcrPresetMesPasado: 'Last month',
+        adminMvcrColumnAdmin: 'Admin',
+        adminMvcrColumnCount: 'Verifications completed',
+        adminMvcrCargando: 'Loading report…',
+        adminMvcrErrorCarga: 'The report could not be loaded.',
+        adminMvcrReintentar: 'Retry',
+        adminMvcrSinDatos: 'No approved verifications in the selected range.',
+        adminIvrTitulo: 'Identity verification report',
+        adminIvrDescripcion: 'Account verification attempts per period: how they end and how many people remain unverified after a failed Mercado Pago attempt.',
+        adminIvrNotaDatosDesde: 'Data is recorded from {date} on. Earlier periods show zeros.',
+        adminIvrFiltros: 'Report filters',
+        adminIvrDesde: 'From',
+        adminIvrHasta: 'To',
+        adminIvrAgruparPor: 'Group by',
+        adminIvrAgruparMes: 'Month',
+        adminIvrAgruparSemana: 'Week',
+        adminIvrAgruparDia: 'Day',
+        adminIvrMetodo: 'Method',
+        adminIvrMetodoTodos: 'All',
+        adminIvrMetodoManual: 'Manual',
+        adminIvrMetodoMercadoPago: 'Mercado Pago',
+        adminIvrPlataforma: 'Platform',
+        adminIvrPlataformaTodas: 'All',
+        adminIvrSuperficie: 'Surface',
+        adminIvrVersionApp: 'App version',
+        adminIvrNotaFiltrosCliente: 'Manual attempts carry no platform, surface or app version: with these filters they show as zero.',
+        adminIvrErrorFechasRequeridas: 'Choose both from and to dates.',
+        adminIvrErrorRangoInvalido: 'The to date must be the same as or after the from date.',
+        adminIvrCargando: 'Loading report…',
+        adminIvrErrorCarga: 'The report could not be loaded.',
+        adminIvrReintentar: 'Retry',
+        adminIvrSinDatos: 'There are no verification attempts in the selected range.',
+        adminIvrIntentosTotales: 'Total attempts',
+        adminIvrIntentosManuales: 'Manual attempts',
+        adminIvrIntentosMercadoPago: 'Mercado Pago attempts',
+        adminIvrSeccionManual: 'Manual verification',
+        adminIvrSeccionManualAyuda: 'One attempt per paid manual request.',
+        adminIvrInconclusasAyuda: 'Inconclusive: ended in neither approval nor rejection and is not waiting on an admin (e.g. paid but never sent documents, or info was requested and never re-sent).',
+        adminIvrSeccionAutomatica: 'Automatic verification (Mercado Pago)',
+        adminIvrSeccionAutomaticaAyuda: 'One attempt per Mercado Pago OAuth start.',
+        adminIvrResultado: 'Outcome',
+        adminIvrCantidad: 'Count',
+        adminIvrPorcentaje: '%',
+        adminIvrAprobadas: 'Approved',
+        adminIvrRechazadas: 'Rejected',
+        adminIvrInconclusas: 'Inconclusive',
+        adminIvrPendientesDeRevision: 'Pending review',
+        adminIvrError: 'Error',
+        adminIvrCanceladas: 'Cancelled',
+        adminIvrAbandonadas: 'Abandoned',
+        adminIvrSeccionPeriodos: 'Breakdown per period',
+        adminIvrPeriodoMes: 'Month',
+        adminIvrPeriodoSemana: 'Week (Monday)',
+        adminIvrPeriodoDia: 'Day',
+        adminIvrIntentos: 'Attempts',
+        adminIvrSeccionFunnel: 'What happens after a failed Mercado Pago attempt',
+        adminIvrFunnelAyuda: 'People whose Mercado Pago attempt in the range was rejected or errored, and whether they were verified another way later.',
+        adminIvrFunnelUsuariosFallidos: 'People with a failed attempt',
+        adminIvrFunnelResueltos: 'Verified later',
+        adminIvrFunnelSinResolver: 'Still unverified',
+        adminIvrFunnelFallosSinUsuario: 'Failures without a user (cannot be followed)',
+        adminIvrFunnelMercadoPago: 'Mercado Pago retry',
+        adminIvrFunnelManual: 'Manual validation',
+        adminIvrFunnelRechazoMpAprobado: 'Admin approved the Mercado Pago rejection',
+        adminIvrFunnelEdicionAdmin: 'Admin profile edit',
+        adminIvrFunnelResolucion: 'Resolution',
+        adminIvrGraficoManual: 'Manual verification outcomes per period',
+        adminIvrGraficoAutomatica: 'Mercado Pago outcomes per period',
+        adminIvrGraficoFunnel: 'How failed Mercado Pago attempts were resolved',
         adminDashboardTitle: 'Dashboard',
         adminDashboardManualVerifications: 'Pending manual verifications',
         adminDashboardSupportTickets: 'Pending support tickets',
@@ -5413,12 +6403,38 @@ const messages = {
         adminNavUsuarios: 'Users',
         adminNavViajes: 'Trips',
         adminNavExcesoContribucion: 'Excess contribution',
+        adminNavDonaciones: 'Donations',
+        adminNavClubCarpoolear: 'Club Carpoolear',
+        adminDonaciones: 'Donations',
+        adminClubCarpoolear: 'Club Carpoolear',
+        columnaClub: 'Club',
+        miembrosActuales: 'Current members',
+        miembrosAnteriores: 'Former members',
+        plan: 'Plan',
+        fechaIngreso: 'Joined',
+        fechaUltimoPago: 'Last payment',
+        fechaDeBaja: 'Left at',
+        totalDonado: 'Total donated',
+        todos: 'All',
+        aprobado: 'Approved',
+        pendiente: 'Pending',
+        noHayDonaciones: 'No donations.',
+        noHayMiembrosClub: 'No Club Carpoolear members.',
         excesoContribucion: 'Excess contribution',
         soloRequierenAccion: 'Only require action',
         contribucion: 'Contribution',
+        contribucionMaximaColumna: 'Maximum contribution',
+        contribucionMaximaColumnaCorta: 'Max. cont.',
         contribucionPotencial: 'Potential contribution',
         contribucionPromedio: 'Average contribution',
+        contribucionPromedioCorta: 'Avg. cont.',
+        contribucionSolicitada: 'Requested contribution',
+        contribucionSolicitadaCorta: 'Req. cont.',
         porcentajeExceso: 'Excess percentage',
+        contribucionSospechada: 'Suspected contribution',
+        contribucionSospechadaCorta: 'Susp. cont.',
+        ticketColumnaCorta: 'Ticket',
+        telefonoEnDescripcion: 'Phone in description',
         noDisponible: 'N/A',
         tieneNotas: 'Has notes?',
         noHayExcesoContribucion: 'No trips with potential excess contribution.',
@@ -5486,6 +6502,10 @@ const messages = {
             'Comment cannot be empty for negative votes.',
         ratePendingComentarioNoPuedeEstarVacioNeutral:
             'Comment cannot be empty for neutral votes.',
+        ratePendingPaidMoreThanContribution: 'Did you pay more than {amount}?',
+        ratePendingPaidMoreLegend:
+            'Only the Carpoolear team will see this; it will not be public. We want a fairer Carpoolear, and that means only splitting costs, which is the per-person contribution on the trip details. If you had to pay more, tell us so we can let the person who created the trip know that only costs can be split.',
+        ratePendingPaidMoreRequired: 'Please answer whether you paid more than the contribution.',
         rateItemPositiva: 'Positive',
         rateItemNeutral: 'Neutral',
         rateItemNegativa: 'Negative',
@@ -5522,12 +6542,12 @@ const messages = {
         pendingRequestALas2: 'at',
         pendingRequestNoPuedesAceptarEstaSolicitud2:
             'You cannot accept this request, all seats on the trip are taken.',
-        mensajeContandoSobreSelladoViaje: 'Message about the Trip Seal.',
+        mensajeContandoSobreSelladoViaje: 'Message about One liter for Carpoolear.',
         podesHacerViajesGratis: 'You can make {freeTrips} free trips.',
         yaCreasteViajes:
-            'You have already created {tripsCreated} trips, so you need to pay the Trip Seal.',
+            'You have already created {tripsCreated} trips, so you need to contribute One liter for Carpoolear.',
         teQuedaViajesGratis:
-            'You have {remaining} free trip{remaining} left, then you will have to pay the Trip Seal.',
+            'You have {remaining} free trip{remaining} left, then you will have to contribute One liter for Carpoolear.',
         pendingPaymentConfirmarTuAsiento: 'Confirm your seat',
         pendingPaymentTeHanAceptadoEnElViajeHacia:
             'You have been accepted on the trip to',
@@ -5560,6 +6580,8 @@ const messages = {
         coordinateTripYVueltaElDia: 'and return on',
         coordinateTripALas2: 'at',
         coordinateTripMostrarDescripcionViaje: 'Show trip description',
+        coordinateTripMessageBeforeSeatHint:
+            'Before each trip, send a message to the driver to request a\u00A0seat on that trip.',
         groupChatTripTitle: 'Trip {date} {hour}',
         groupChatButton: 'Group chat',
         groupChatViewParticipants: 'View participants',
@@ -5568,10 +6590,11 @@ const messages = {
         groupChatUnmuteNotifications: 'Unmute notifications',
         groupChatNotificationsOn: 'Notifications on',
         groupChatNotificationsOff: 'Notifications muted',
+        chatCerrado: 'The trip has already ended, so the chat is not available.',
         coordinateTripContributionWarningDriver:
-            'Remember not to exceed the trip contribution{amountPart}, since auto insurance will not cover it in case of accidents and it is against Carpoolear usage rules, so you may be suspended',
+            'Remember not to exceed the trip contribution{amountPart}, since auto insurance might not cover it in case of accidents and it is against Carpoolear usage rules, so you may be suspended',
         coordinateTripContributionWarningPassengerPrefix:
-            'Remember that the driver must request the established contribution{amountPart}, because if more is requested auto insurance will not cover you in case of accidents, and it is against Carpoolear usage rules. If it happens, ',
+            'Remember that the driver must request the established contribution{amountPart}, because if more is requested auto insurance might not cover you in case of accidents, and it is against Carpoolear usage rules. If it happens, ',
         coordinateTripContributionWarningPassengerReportLink: 'report it',
         coordinateTripContributionWarningPassengerSuffix:
             ' to keep a safer community.',
@@ -5611,6 +6634,7 @@ const messages = {
         adminUsuariosEdicionGuardada: 'Changes saved.',
         adminUsuariosEdicionError: 'Could not save changes.',
         adminUsuariosCalificacion: 'Rating',
+        adminUsuariosCalificacionPendiente: 'Pending',
         adminUsuariosRespuesta: 'Reply',
         adminUsuariosComentario: 'Comment',
         adminUsuariosEditarFila: 'Edit',
@@ -5622,7 +6646,7 @@ const messages = {
         precioMaximoExcedido:
             'Maximum contribution{maxContributionPart} exceeded',
         recuerdeReglaContribucionMaximaExcedida:
-            'Remember that exceeding the maximum contribution is against Carpoolear rules, auto insurance will not cover it in case of an accident, and you will be suspended from the platform',
+            'Remember that exceeding the maximum contribution is against Carpoolear rules, auto insurance might not cover it in case of an accident, and you will be suspended from the platform',
         contribucionPorPersonaRequerida:
             'You must enter the per-person contribution.',
         contribucionPorPersonaNegativa:
@@ -5642,7 +6666,7 @@ const messages = {
         contribucionRecomendadaCardDescripcionSinSellado:
             'Per-person contribution based on fuel efficiency of a typical vehicle in the Argentine fleet (8 L per 100 km on highways), premium fuel, and tolls.',
         contribucionRecomendadaCardDescripcionConSellado:
-            'Per-person contribution based on fuel efficiency of a typical vehicle in the Argentine fleet (8 L per 100 km on highways), premium fuel, Trip Seal, and tolls.',
+            'Per-person contribution based on fuel efficiency of a typical vehicle in the Argentine fleet (8 L per 100 km on highways), premium fuel, One liter for Carpoolear, and tolls.',
         comentario: 'Comment',
         kilogramosDioxidoDeCarbonoEquivalente:
             'Kilograms of carbon dioxide equivalent'

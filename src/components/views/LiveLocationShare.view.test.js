@@ -12,6 +12,9 @@ describe('LiveLocationShare.vue', () => {
         expect(viewSource).toContain('copyShareUrl');
         expect(viewSource).toContain('shareLiveUrl');
         expect(viewSource).toContain('shareContent');
+        expect(viewSource).toContain('copyTextToClipboard');
+        expect(viewSource).toContain('dialogs');
+        expect(viewSource).not.toContain('cordova/toast.js');
         expect(viewSource).not.toContain('navigator.share');
         expect(viewSource).toContain('live-location-share__stop');
         expect(viewSource).toMatch(
@@ -31,5 +34,11 @@ describe('LiveLocationShare.vue', () => {
         expect(viewSource).toContain('shareIntroKey');
         expect(viewSource).toContain('$t(shareIntroKey)');
         expect(viewSource).toContain('getTrip');
+    });
+
+    it('hides start sharing without GPS and shows unavailable copy', () => {
+        expect(viewSource).toContain('deviceHasGpsCapability');
+        expect(viewSource).toContain('liveLocationGpsUnavailable');
+        expect(viewSource).toContain('deviceHasGps');
     });
 });

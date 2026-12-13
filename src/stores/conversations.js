@@ -7,9 +7,20 @@ import { isEnabledAsync } from '../services/debug';
 import dialogs from '../services/dialogs.js';
 import i18n from '../i18n';
 import { fireLazyRouterPush, lazyRouterPush } from '../utils/routerLazy.js';
+import { getIdentityValidationRedirectRoute } from '../utils/identityValidationNavigation.js';
+import { useAuthStore } from './auth';
 
 const conversationApi = new ConversationApi();
 const pageSize = 20;
+
+function redirectForIdentityValidationRequiredError() {
+    const authStore = useAuthStore();
+    const route = getIdentityValidationRedirectRoute(
+        authStore.user,
+        authStore.appConfig
+    );
+    fireLazyRouterPush(route || { name: 'identity_validation' });
+}
 
 /** Normalise conversation/message id to number for consistent comparison. */
 function normalizeId(id) {
@@ -18,13 +29,27 @@ function normalizeId(id) {
     return isNaN(n) ? null : n;
 }
 
-/** Normalise conversation from API: ensure id and updated_at. */
+/** Normalise conversation from API: ensure id, updated_at and closed flag. */
 function normalizeConversation(conv) {
     if (!conv) return conv;
     const c = { ...conv };
     c.id = normalizeId(c.id);
     c.updated_at = c.updated_at || c.update_at || null;
+    c.closed = c.closed === true || !!c.closed_at;
     return c;
+}
+
+/**
+ * Detect a "conversation closed" API error. The backend rejects sends to a
+ * closed group chat with 422 and errors.conversation_id = 'conversation_closed'
+ * (not in errors.error[], so checkError() does not cover it).
+ */
+function isConversationClosedError(error) {
+    const errors = error && error.data && error.data.errors;
+    if (!errors) return false;
+    const raw = errors.conversation_id;
+    const values = Array.isArray(raw) ? raw : raw != null ? [raw] : [];
+    return values.includes('conversation_closed');
 }
 
 /** Deduplicate list by normalized id (keep first occurrence) and normalise each item. */
@@ -207,17 +232,13 @@ export const useConversationsStore = defineStore('conversations', {
         },
 
         async createConversation(param) {
-            // Inline identity validation check (replaces redirectToIdentityValidationIfRequired)
-            const { useAuthStore } = await import('./auth');
             const authStore = useAuthStore();
-            const config = authStore.appConfig;
-            const currentUser = authStore.user;
-            const identityEnforced =
-                config &&
-                config.identity_validation_enabled === true &&
-                config.identity_validation_optional !== true;
-            if (identityEnforced && currentUser && currentUser.identity_validation_required_for_user && !currentUser.identity_validated) {
-                await lazyRouterPush({ name: 'identity_validation' });
+            const identityRedirect = getIdentityValidationRedirectRoute(
+                authStore.user,
+                authStore.appConfig
+            );
+            if (identityRedirect) {
+                await lazyRouterPush(identityRedirect);
                 return Promise.resolve();
             }
 
@@ -245,7 +266,7 @@ export const useConversationsStore = defineStore('conversations', {
                 .catch((error) => {
                     console.log(error);
                     if (checkError(error, 'identity_validation_required')) {
-                        fireLazyRouterPush({ name: 'identity_validation' });
+                        redirectForIdentityValidationRequiredError();
                         dialogs.message(i18n.global.t('debesValidarIdentidadParaAccion'), {
                             estado: 'error'
                         });
@@ -364,17 +385,18 @@ export const useConversationsStore = defineStore('conversations', {
             return conversationApi
                 .show(nid)
                 .then((response) => {
-                    if (response.data) {
-                        const conv = normalizeConversation(response.data);
-                        this.createMessages(conv.id);
-                        this.pushConversation(conv);
-                        this.setConversation(conv);
-                        this.findMessage({
-                            id: conv.id,
-                            more: false
-                        });
+                    if (!response.data) {
+                        return Promise.resolve(response.data);
                     }
-                    return Promise.resolve(response.data);
+                    const conv = normalizeConversation(response.data);
+                    this.createMessages(conv.id);
+                    this.pushConversation(conv);
+                    this.setConversation(conv);
+                    this.findMessage({
+                        id: conv.id,
+                        more: false
+                    });
+                    return Promise.resolve(conv);
                 })
                 .catch((error) => {
                     return Promise.reject(error);
@@ -386,14 +408,23 @@ export const useConversationsStore = defineStore('conversations', {
             if (!nid) return Promise.reject(new Error('No conversation id'));
             const msgObj = this.messages[nid];
             let timestamp = null;
+            let beforeId = null;
             if (more && msgObj && msgObj.list.length) {
-                timestamp = msgObj.list[0].created_at;
+                const oldestMessage = msgObj.list[0];
+                timestamp = oldestMessage.created_at;
+                beforeId = oldestMessage.id;
             }
 
             const unread = false;
             const read = true;
             return conversationApi
-                .getMessages(nid, { read, unread, pageSize, timestamp })
+                .getMessages(nid, {
+                    read,
+                    unread,
+                    pageSize,
+                    timestamp,
+                    before_id: beforeId
+                })
                 .then(async (response) => {
                     if (!more) {
                         this.blankMessages({ id: nid });
@@ -431,13 +462,39 @@ export const useConversationsStore = defineStore('conversations', {
                 })
                 .catch((error) => {
                     if (checkError(error, 'identity_validation_required')) {
-                        fireLazyRouterPush({ name: 'identity_validation' });
+                        redirectForIdentityValidationRequiredError();
                         dialogs.message(i18n.global.t('debesValidarIdentidadParaAccion'), {
                             estado: 'error'
                         });
                     }
+                    if (isConversationClosedError(error)) {
+                        this.markSelectedConversationClosed();
+                        dialogs.message(i18n.global.t('chatCerrado'), {
+                            estado: 'warning'
+                        });
+                    }
                     return Promise.reject(error);
                 });
+        },
+
+        /** Locally flag the selected conversation as closed after a rejected send. */
+        markSelectedConversationClosed() {
+            const nid = this.selectedID;
+            if (nid == null) return;
+            const closedAt = new Date().toISOString();
+            if (this.conversationSelected) {
+                this.conversationSelected = {
+                    ...this.conversationSelected,
+                    closed: true,
+                    closed_at: this.conversationSelected.closed_at || closedAt
+                };
+            }
+            const list = this._list || [];
+            const conv = list.find((item) => normalizeId(item.id) === nid);
+            if (conv) {
+                conv.closed = true;
+                conv.closed_at = conv.closed_at || closedAt;
+            }
         },
 
         sendToAll({ message, users }) {

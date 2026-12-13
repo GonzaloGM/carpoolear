@@ -4,8 +4,12 @@ import path from 'node:path';
 
 const viewPath = path.resolve(__dirname, 'UpdateProfile.vue');
 const i18nPath = path.resolve(__dirname, '../../language/i18n.js');
-const viewSource = fs.readFileSync(viewPath, 'utf8');
-const i18nSource = fs.readFileSync(i18nPath, 'utf8');
+const viewSource = fs
+    .readFileSync(viewPath, 'utf8')
+    .replace(/\r\n/g, '\n');
+const i18nSource = fs
+    .readFileSync(i18nPath, 'utf8')
+    .replace(/\r\n/g, '\n');
 
 describe('UpdateProfile missing patente routing', () => {
     it('redirects missing patente guidance to the Autos settings section', () => {
@@ -82,6 +86,42 @@ describe('UpdateProfile desktop identity layout', () => {
     });
 });
 
+describe('UpdateProfile incomplete welcome modal', () => {
+    it('shows welcome copy in a modal instead of the top info banner', () => {
+        expect(viewSource).toContain('incompleteProfileWelcomeModal');
+        expect(viewSource).toContain('maybeOpenIncompleteProfileWelcomeModal');
+        expect(viewSource).toContain('isProfileIncompleteForWelcome');
+        expect(viewSource).toContain("{{ $t('bienvenidoACarpoolear') }}");
+        expect(viewSource).not.toMatch(
+            /update-profile-page__heading[\s\S]*alert-icon[\s\S]*bienvenidoACarpoolear/
+        );
+    });
+
+    it('uses foto real de perfil copy key in the welcome modal', () => {
+        expect(viewSource).toContain("$t('imagenPerfil')");
+        expect(i18nSource).toContain("imagenPerfil: 'foto real de perfil'");
+    });
+
+    it('structures the welcome modal with title, panel checklist and primary CTA', () => {
+        expect(viewSource).toContain("{{ $t('completaPerfilModalTitulo') }}");
+        expect(viewSource).toContain('incomplete-profile-welcome-modal__panel');
+        expect(viewSource).toContain(
+            'incomplete-profile-welcome-modal__checklist'
+        );
+        expect(viewSource).toContain('profileWelcomeMissingImage');
+        expect(viewSource).toContain('profileWelcomeMissingDescription');
+        expect(viewSource).toContain("{{ $t('completaPerfilModalCta') }}");
+        expect(viewSource).toContain('variant="primary"');
+        expect(viewSource).not.toMatch(
+            /incompleteProfileWelcomeModal[\s\S]*\$t\('editarPerfil'\)/
+        );
+        expect(viewSource).not.toContain('incomplete-profile-welcome-modal__outro');
+        expect(viewSource).not.toMatch(
+            /incompleteProfileWelcomeModal[\s\S]*\$t\('comenzarViajar'\)/
+        );
+    });
+});
+
 describe('UpdateProfile page card', () => {
     it('wraps content in a card with the page title inside', () => {
         expect(viewSource).toContain('update-profile-page__card');
@@ -99,10 +139,55 @@ describe('UpdateProfile public data checkbox', () => {
     });
 });
 
-describe('UpdateProfile document field description', () => {
-    it('prepends DNI or passport hint before the document verification copy', () => {
+describe('UpdateProfile Club Carpoolear visibility', () => {
+    it('shows membership visibility checkbox with join link for non-members', () => {
+        expect(viewSource).toContain('update-profile-club-carpoolear');
+        expect(viewSource).toContain('show_club_carpoolear_membership');
+        expect(viewSource).toContain('isClubCarpoolearMember');
+        expect(viewSource).toContain("$t('mostrarMiembroClubCarpoolear')");
+        expect(viewSource).toContain("name: 'donate'");
+        expect(viewSource).toContain("$t('quieroSumarmeClubCarpoolear')");
+    });
+});
+
+describe('UpdateProfile document type', () => {
+    it('lets the user choose DNI or passport before entering the number', () => {
+        expect(viewSource).toContain('AppSegmentToggle');
+        expect(viewSource).toContain("$t('tipoDocumento')");
+        expect(viewSource).toContain('v-model="documentType"');
+        expect(viewSource).toContain('documentTypeOptions');
+        expect(viewSource).toContain("$t('pasaporte')");
+        expect(viewSource).toContain("$t('doc')");
+    });
+
+    it('formats and validates the number using the selected document type', () => {
+        expect(viewSource).toContain('inferDocumentType');
+        expect(viewSource).toContain('type: this.documentType');
+        expect(viewSource).toContain('DOCUMENT_TYPE_PASSPORT');
+        expect(viewSource).toContain('DOCUMENT_TYPE_DNI');
+    });
+
+    it('uses tel plus mask for DNI and uppercase text input for passport', () => {
+        expect(viewSource).toContain(':type="documentIdInputType"');
+        expect(viewSource).toContain('documentIdInputClass');
         expect(viewSource).toMatch(
-            /id="input-dni"[\s\S]*?\$t\('numeroDniOPasaporte'\)[\s\S]*?\$t\('incentivoDoc'\)/
+            /documentIdInputType\(\)[\s\S]*DOCUMENT_TYPE_PASSPORT[\s\S]*'text'/
+        );
+        expect(viewSource).toContain('app-input--document-id-passport');
+    });
+
+    it('keeps document type labels in i18n for all locales', () => {
+        expect(i18nSource).toMatch(/tipoDocumento:\s*'Tipo de documento'/);
+        expect(i18nSource).toMatch(/tipoDocumento:\s*'Document type'/);
+        expect(i18nSource).toMatch(/pasaporte:\s*'Pasaporte'/);
+        expect(i18nSource).toMatch(/pasaporte:\s*'Passport'/);
+    });
+});
+
+describe('UpdateProfile document field description', () => {
+    it('keeps the document verification copy on the number field', () => {
+        expect(viewSource).toMatch(
+            /id="input-dni"[\s\S]*?\$t\('incentivoDoc'\)/
         );
     });
 

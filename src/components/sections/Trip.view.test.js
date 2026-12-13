@@ -54,8 +54,9 @@ describe('Trip clickModal', () => {
 
         expect(source).toContain('@detail-click="onShellDetailClick"');
         expect(source).toMatch(
-            /onShellDetailClick[\s\S]*?\{[\s\S]*?this\.clickModal[\s\S]*?openModal\(\)[\s\S]*?else[\s\S]*?goToDetail\(false\)/
+            /onShellDetailClick[\s\S]*?this\.clickModal[\s\S]*?openModal\(\)/
         );
+        expect(source).toMatch(/tripDetailRoute/);
     });
 
     it('stops click propagation on trip display so dismiss does not reopen', () => {
@@ -98,6 +99,7 @@ describe('Trip card redesign shell', () => {
     it('routes profile clicks and detail clicks through the shell events', () => {
         expect(source).toContain('@profile-click="goToProfile"');
         expect(source).toContain('@detail-click="onShellDetailClick"');
+        expect(source).toContain(':detail-to="tripDetailRoute"');
     });
 
     it('guards goToProfile against being called without a native event', () => {
@@ -179,6 +181,12 @@ describe('Trip card future owner footer actions', () => {
         expect(footerExtra).toMatch(
             /trip-seats-control[\s\S]*trip-seats-control__label[\s\S]*trip-seats-control__stepper/
         );
+    });
+
+    it('allows decreasing to zero free seats instead of gating on total_seats < 1', () => {
+        expect(footerExtra).not.toContain('trip.total_seats < 1');
+        expect(footerExtra).toContain('canDecreaseFreeSeats');
+        expect(footerExtra).toContain('seats_available');
     });
 
     it('removes icon-only eye edit trash controls from footer-extra', () => {

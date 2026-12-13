@@ -4,14 +4,30 @@ import { useAuthStore } from '../stores/auth';
 import { useRatesStore } from '../stores/rates';
 import { hasRequiredProfileFields } from '../utils/profileRequirements';
 import { INCOMPLETE_PROFILE_UPDATE_ROUTE } from '../utils/tripCreateErrors';
+import { userNeedsIdentityValidation } from '../utils/identityValidationNavigation';
 import {
     PENDING_RATINGS_REDIRECT_ROUTE,
     shouldRedirectForPendingRatings
 } from '../utils/pendingRatingsEnforcement';
 import { can } from '../utils/adminPermissions';
+import { bannedUserRedirectLocation } from '../utils/bannedUserAccess.js';
 
 function getAuthStore () {
     return useAuthStore();
+}
+
+function rememberRouteFromTo(to) {
+    router.rememberRoute = {
+        name: to.name,
+        params: to.params,
+        query: to.query
+    };
+}
+
+function abortToIncompleteProfile(to, next) {
+    rememberRouteFromTo(to);
+    next(false);
+    router.replace(INCOMPLETE_PROFILE_UPDATE_ROUTE);
 }
 
 export function auth(to, from, next) {
@@ -19,10 +35,7 @@ export function auth(to, from, next) {
         next();
     } else {
         next(false);
-        router.rememberRoute = {
-            name: to.name,
-            params: to.params
-        };
+        rememberRouteFromTo(to);
         router.replace({ name: 'login' });
     }
 }
@@ -41,10 +54,7 @@ export function authAdmin(to, from, next) {
         next();
     } else {
         next(false);
-        router.rememberRoute = {
-            name: to.name,
-            params: to.params
-        };
+        rememberRouteFromTo(to);
         router.replace({ name: 'login' });
     }
 }
@@ -54,7 +64,11 @@ export function guest(to, from, next) {
         next();
     } else {
         next(false);
-        router.replace({ name: 'trips' });
+        router.replace(
+            bannedUserRedirectLocation(getAuthStore().user, to.name) || {
+                name: 'trips'
+            }
+        );
     }
 }
 
@@ -68,27 +82,7 @@ export function requireIdentityValidation(to, from, next) {
     const config = authStore.appConfig;
     const user = authStore.user;
 
-    const enforced =
-        config &&
-        config.identity_validation_enabled === true &&
-        config.identity_validation_optional !== true;
-
-    // Check if user needs validation (either new user flag or past deadline for current users)
-    let needsValidation = false;
-    if (enforced && user) {
-        if (user.identity_validation_required_for_user && !user.identity_validated) {
-            needsValidation = true;
-        } else if (user.validate_by_date && !user.identity_validated) {
-            // Check if deadline has passed for current users
-            const [y, m, d] = user.validate_by_date.split('-').map(Number);
-            const deadlineEndOfDay = new Date(y, m - 1, d, 23, 59, 59, 999).getTime();
-            if (Date.now() >= deadlineEndOfDay) {
-                needsValidation = true;
-            }
-        }
-    }
-
-    if (needsValidation) {
+    if (userNeedsIdentityValidation(user, config)) {
         next(false);
         router.replace({ name: 'identity_validation' });
         return;
@@ -113,24 +107,35 @@ export function requirePendingRatingsSubmission(to, from, next) {
 }
 
 export function requireIdentityPendingRatingsAndProfile(to, from, next) {
-    requireIdentityValidation(to, from, () => {
-        requirePendingRatingsSubmission(to, from, () => {
-            profileComplete(to, from, next);
-        });
-    });
+    const authStore = getAuthStore();
+    const user = authStore.user;
+    if (user && !hasRequiredProfileFields(user)) {
+        abortToIncompleteProfile(to, next);
+        return;
+    }
+    if (userNeedsIdentityValidation(user, authStore.appConfig)) {
+        next(false);
+        router.replace({ name: 'identity_validation' });
+        return;
+    }
+    requirePendingRatingsSubmission(to, from, next);
+}
+
+/** Profile complete, then identity validation (no pending-ratings check). */
+export function requireProfileThenIdentityValidation(to, from, next) {
+    const user = getAuthStore().user;
+    if (user && !hasRequiredProfileFields(user)) {
+        abortToIncompleteProfile(to, next);
+        return;
+    }
+    requireIdentityValidation(to, from, next);
 }
 
 export function profileComplete(to, from, next) {
     const user = getAuthStore().user;
-    if (!hasRequiredProfileFields(user)) {
-        router.rememberRoute = {
-            name: to.name,
-            params: to.params
-        };
-        console.log('problem');
-        next(false);
-        router.replace(INCOMPLETE_PROFILE_UPDATE_ROUTE);
-    } else {
-        next();
+    if (user && !hasRequiredProfileFields(user)) {
+        abortToIncompleteProfile(to, next);
+        return;
     }
+    next();
 }

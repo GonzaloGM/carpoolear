@@ -26,6 +26,8 @@ describe('TripPrice.vue voluntary contribution display', () => {
     it('renders pricing breakdown in the reference collapse when payload is present', () => {
         expect(viewSource).toContain('TripContributionBreakdown');
         expect(viewSource).toContain('trip.pricing_breakdown');
+        expect(viewSource).toContain('applySelladoChargeToBreakdown');
+        expect(viewSource).toContain('this.trip.needs_sellado');
         expect(viewSource).toContain('calculadoEnBaseNaftaDescription');
     });
 
@@ -34,6 +36,18 @@ describe('TripPrice.vue voluntary contribution display', () => {
         expect(viewSource).toContain('showContributionBreakdown');
         expect(viewSource).toMatch(
             /v-if="showContributionBreakdown && pricingBreakdown"/
+        );
+    });
+
+    it('mentions Un litro in fallback copy and price only when this trip collected it', () => {
+        expect(viewSource).toMatch(
+            /calculadoEnBaseNaftaDescription\(\)[\s\S]*this\.trip\.needs_sellado[\s\S]*calculadoEnBaseNaftaSelladoSuffix/
+        );
+        expect(viewSource).not.toMatch(
+            /calculadoEnBaseNaftaDescription\(\)[\s\S]*module_trip_creation_payment_enabled[\s\S]*calculadoEnBaseNaftaSelladoSuffix/
+        );
+        expect(viewSource).toMatch(
+            /recommendedPricePerSeat\(\)[\s\S]*this\.trip\.needs_sellado[\s\S]*module_trip_creation_payment_amount_cents/
         );
     });
 });

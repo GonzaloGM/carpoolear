@@ -82,6 +82,16 @@ class TripApi extends TaggedApi {
             friend_ids: friendIds
         });
     }
+
+    createSelladoQrOrder(tripId) {
+        return this.post('/api/trips/' + tripId + '/sellado/qr-order');
+    }
+
+    syncSelladoPayment(tripId, paymentId) {
+        return this.post('/api/trips/' + tripId + '/sellado/sync-payment', {
+            payment_id: paymentId
+        });
+    }
 }
 
 export { TripApi as default };

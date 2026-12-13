@@ -11,12 +11,32 @@ export const TRIP_EXCESS_CONTRIBUTION_SORT_COLUMNS = [
     { key: 'from_town', labelKey: 'origen' },
     { key: 'to_town', labelKey: 'destino' },
     { key: 'seat_price_cents', labelKey: 'contribucion' },
-    { key: 'potential_seat_price_cents', labelKey: 'contribucionPotencial' },
-    { key: 'average_contribution_cents', labelKey: 'contribucionPromedio' },
-    { key: 'excess_contribution_percentage', labelKey: 'porcentajeExceso' },
-    { key: 'has_private_note', labelKey: 'tieneNotas' },
-    { key: 'excess_contribution_support_tickets_count', labelKey: 'ticketSoporte' },
-    { key: 'exceso_contribucion_status', labelKey: 'estado' }
+    {
+        key: 'maximum_seat_price_cents',
+        labelKey: 'contribucionMaximaColumnaCorta',
+        titleKey: 'contribucionMaximaColumna'
+    },
+    {
+        key: 'average_contribution_cents',
+        labelKey: 'contribucionPromedioCorta',
+        titleKey: 'contribucionPromedio'
+    },
+    {
+        key: 'potential_seat_price_cents',
+        labelKey: 'contribucionSolicitadaCorta',
+        titleKey: 'contribucionSolicitada'
+    },
+    {
+        key: 'suspected_contribution',
+        labelKey: 'contribucionSospechadaCorta',
+        titleKey: 'contribucionSospechada'
+    },
+    {
+        key: 'excess_contribution_support_tickets_count',
+        labelKey: 'ticketColumnaCorta',
+        titleKey: 'ticketSoporte'
+    },
+    { key: 'exceso_contribucion_status', labelKey: 'estado', titleKey: 'estado' }
 ];
 
 function createMemoryStorage() {
@@ -167,6 +187,24 @@ export function formatAdminTripContributionLabel(cents) {
     }
 
     return `$${units}`;
+}
+
+/**
+ * Formats the LLM suspected contribution (currency units, may arrive as a
+ * decimal string from the API) using the same peso label as cents amounts.
+ */
+export function formatAdminSuspectedContributionLabel(amount) {
+    if (amount == null || amount === '') {
+        return null;
+    }
+
+    const numeric = Number(amount);
+
+    if (!Number.isFinite(numeric)) {
+        return null;
+    }
+
+    return formatAdminTripContributionLabel(Math.round(numeric * 100));
 }
 
 export function formatAdminExcessContributionPercentageLabel(percentage) {

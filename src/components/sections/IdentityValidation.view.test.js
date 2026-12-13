@@ -132,6 +132,7 @@ describe('IdentityValidation rejection warnings', () => {
         expect(viewSource).toContain('identity-validation-mismatch-support-warning__paragraph');
         expect(viewSource).toContain('$t(mismatchSupportWarningParts.paragraph1Key)');
         expect(viewSource).toContain('$t(mismatchSupportWarningParts.paragraph2LeadKey)');
+        expect(viewSource).toContain('$t(mismatchSupportWarningParts.paragraph2LinkKey)');
         expect(viewSource).toContain('$t(mismatchSupportWarningParts.paragraph2TailKey)');
     });
 
@@ -287,6 +288,38 @@ describe('IdentityValidation choice cards', () => {
             /\.identity-validation-choice-cta \{[\s\S]*text-transform:\s*uppercase/
         );
     });
+
+    it('lists manual verification before automatic Mercado Pago verification', () => {
+        const cardsSource = fs.readFileSync(choiceCardsPath, 'utf8').replace(/\r\n/g, '\n');
+        const manualIndex = cardsSource.indexOf("$t('identidadModalManualTitulo')");
+        const mpIndex = cardsSource.indexOf("$t('identidadModalAutoTitulo')");
+        expect(manualIndex).toBeGreaterThan(-1);
+        expect(mpIndex).toBeGreaterThan(-1);
+        expect(manualIndex).toBeLessThan(mpIndex);
+    });
+
+    it('aligns both choice CTAs at the bottom of stretched cards', () => {
+        const cardsSource = fs.readFileSync(choiceCardsPath, 'utf8').replace(/\r\n/g, '\n');
+        expect(cardsSource).toMatch(
+            /\.identity-validation-card \{[^}]*display:\s*flex;[^}]*flex-direction:\s*column/
+        );
+        expect(cardsSource).toMatch(
+            /\.identity-validation-choice-cta \{[^}]*margin-top:\s*auto/
+        );
+        const hintIndex = cardsSource.indexOf(
+            "$t('identidadModalAutoPuedeEliminarMp')"
+        );
+        const mpCtaIndex = cardsSource.indexOf("$t('validarConMercadoPago')");
+        expect(hintIndex).toBeGreaterThan(-1);
+        expect(mpCtaIndex).toBeGreaterThan(-1);
+        expect(hintIndex).toBeGreaterThan(mpCtaIndex);
+    });
+
+    it('wraps choice card badges in a dedicated badges row', () => {
+        const cardsSource = fs.readFileSync(choiceCardsPath, 'utf8');
+        expect(cardsSource).toContain('identity-validation-card-badges');
+        expect(cardsSource).toContain('identity-validation-card-heading');
+    });
 });
 
 describe('IdentityValidation compact intro', () => {
@@ -313,6 +346,9 @@ describe('IdentityValidation compact intro', () => {
         const summaryIndex = viewSource.indexOf(
             "$t('identityValidationPageSummary')"
         );
+        const learnMoreBlockIndex = viewSource.indexOf(
+            'identity-validation-learn-more'
+        );
         const learnMoreIndex = viewSource.indexOf(
             "$t('identityValidationPageLearnMoreLink')"
         );
@@ -321,7 +357,8 @@ describe('IdentityValidation compact intro', () => {
         );
 
         expect(summaryIndex).toBeGreaterThan(-1);
-        expect(learnMoreIndex).toBeGreaterThan(summaryIndex);
+        expect(learnMoreBlockIndex).toBeGreaterThan(summaryIndex);
+        expect(learnMoreIndex).toBeGreaterThan(learnMoreBlockIndex);
         expect(twoOptionsIndex).toBeGreaterThan(learnMoreIndex);
     });
 });
@@ -407,7 +444,16 @@ describe('IdentityValidation Mercado Pago confirm modal', () => {
 
     it('shows ownership copy with continue, edit profile, and back actions', () => {
         expect(viewSource).toContain("$t('identityValidationMpConfirmLead')");
+        expect(viewSource).toContain(
+            "$t('identityValidationMpConfirmConditionSession')"
+        );
         expect(viewSource).toContain("$t('identityValidationMpConfirmName')");
+        expect(viewSource).toContain(
+            "$t('identityValidationMpConfirmHelpPrefix')"
+        );
+        expect(viewSource).toContain(
+            "$t('identityValidationMpConfirmHelpLink')"
+        );
         expect(viewSource).toContain(
             "$t('identityValidationMpConfirmContinue')"
         );
@@ -415,6 +461,16 @@ describe('IdentityValidation Mercado Pago confirm modal', () => {
             "$t('identityValidationMpConfirmEditProfile')"
         );
         expect(viewSource).toContain("$t('volver')");
+    });
+
+    it('lists the Mercado Pago conditions and links to ticket creation from the modal', () => {
+        expect(viewSource).toContain(
+            'class="identity-validation-mp-confirm__conditions"'
+        );
+        expect(viewSource).toContain(
+            'class="identity-validation-mp-confirm__help"'
+        );
+        expect(viewSource).toContain(":to=\"{ name: 'ticket-new' }\"");
     });
 
     it('continues verification from the modal and can close it', () => {

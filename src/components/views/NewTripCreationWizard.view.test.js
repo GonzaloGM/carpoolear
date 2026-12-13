@@ -42,8 +42,14 @@ describe('NewTripCreationWizard.vue', () => {
     it('uses preferences and review step panels', () => {
         expect(wizardSource).toContain('TripPreferencesStepPanel');
         expect(wizardSource).toContain('TripReviewStepPanel');
+        expect(wizardSource).toMatch(
+            /TripReviewStepPanel[\s\S]*:description="form.trip.description"/
+        );
         expect(wizardSource).toContain('isSubmitDisabled');
         expect(wizardSource).toContain('tripCreationPublish');
+        expect(wizardSource).toContain('tripCreationContinueToPayment');
+        expect(wizardSource).toContain('form.selladoCharged');
+        expect(wizardSource).toContain('tripCreationStepLastDetailsSubtitleBeforePayment');
         expect(wizardSource).not.toContain('new-trip-wizard__last-section--return');
         expect(wizardSource).not.toContain('cargarViajeRegreso');
     });
@@ -223,6 +229,20 @@ describe('NewTripCreationWizard.vue redesign styling', () => {
         );
     });
 
+    it('scrolls to the first visible field error when step validation fails', () => {
+        expect(wizardSource).toContain('scrollToFirstFormError');
+        expect(wizardSource).toContain('scrollToFirstTripFormError');
+        expect(wizardSource).toMatch(
+            /goNext\(\)\s*\{[\s\S]*validateCurrentStep\(\)[\s\S]*scrollToFirstFormError/
+        );
+        expect(wizardSource).toMatch(
+            /onSubmit\(\)[\s\S]*validateCurrentStep\(\)[\s\S]*scrollToFirstFormError/
+        );
+        expect(wizardSource).toMatch(
+            /handleSaveFailure\(\)[\s\S]*scrollToFirstFormError/
+        );
+    });
+
     it('shows Creando... on the submit button while the trip is saving', () => {
         expect(wizardSource).toMatch(
             /submitLabel\(\)\s*\{[\s\S]*?form\.saving[\s\S]*?\$t\('creando'\)/
@@ -296,6 +316,44 @@ describe('NewTripCreationWizard.vue redesign styling', () => {
         expect(wizardSource).not.toContain('ensureContributionPrefill');
         expect(wizardSource).toMatch(
             /validateCurrentStep\(\)[\s\S]*syncSeatPriceErrors/
+        );
+    });
+
+    it('binds the no-deposit commitment on the contribution step and validates it', () => {
+        expect(wizardSource).toContain(':no-cobrar-sena="form.no_cobrar_sena"');
+        expect(wizardSource).toContain(
+            '@update:noCobrarSena="form.no_cobrar_sena = $event"'
+        );
+        expect(wizardSource).toContain(
+            'noCobrarSena: this.form.no_cobrar_sena'
+        );
+        expect(wizardSource).toContain('stepErrors.noCobrarSena');
+        expect(wizardSource).toContain('$t(stepErrors.noCobrarSena)');
+    });
+
+    it('binds the no-profit commitment on the contribution step and shows it on review only without seat price', () => {
+        expect(wizardSource).toContain(':no-lucrar="form.no_lucrar"');
+        expect(wizardSource).toContain(
+            '@update:noLucrar="form.no_lucrar = $event"'
+        );
+        expect(wizardSource).toContain('noLucrar: this.form.no_lucrar');
+        expect(wizardSource).toContain('stepErrors.noLucrar');
+        expect(wizardSource).toContain(':show-no-lucrar-on-review=');
+        expect(wizardSource).toContain('navigationOptions.seatPriceEnabled');
+    });
+
+    it('refreshes stepper incomplete marks when previously invalid fields are fixed', () => {
+        expect(wizardSource).toContain('resolveWizardStepperValidation');
+        expect(wizardSource).toContain('refreshIncompleteStepperState');
+        expect(wizardSource).toMatch(
+            /wizardValidationContext[\s\S]*refreshIncompleteStepperState/
+        );
+    });
+
+    it('passes selected route index into the route map panel', () => {
+        expect(wizardSource).toContain(':selected-route-index="form.selectedRouteIndex"');
+        expect(wizardSource).toContain(
+            '@route-index-selected="form.onRouteIndexSelected"'
         );
     });
 });

@@ -35,4 +35,46 @@ describe('QR payment how-to copy', () => {
             'digital wallet'
         );
     });
+
+    it.each(['arg', 'chl'])(
+        '%s locale has Aportar-specific QR computer how-to copy',
+        (locale) => {
+            expect(messages[locale].comoHacerPagoQRComputadoraSuffixAportar).toContain(
+                'Aportar'
+            );
+            expect(
+                messages[locale].comoHacerPagoQRComputadoraSuffixAportar
+            ).toContain('billetera virtual');
+        }
+    );
+
+    it('en locale has Contribute-specific QR computer how-to copy', () => {
+        expect(messages.en.comoHacerPagoQRComputadoraSuffixAportar).toContain(
+            'Contribute'
+        );
+        expect(messages.en.comoHacerPagoQRComputadoraSuffixAportar).toContain(
+            'digital wallet'
+        );
+    });
+
+    it.each(['arg', 'chl'])(
+        '%s locale has Un litro-specific QR computer how-to copy',
+        (locale) => {
+            expect(
+                messages[locale].comoHacerPagoQRComputadoraSuffixUnLitro
+            ).toContain('viaje');
+            expect(
+                messages[locale].comoHacerPagoQRComputadoraSuffixUnLitro
+            ).toContain('billetera virtual');
+        }
+    );
+
+    it('en locale has Un litro-specific QR computer how-to copy', () => {
+        expect(messages.en.comoHacerPagoQRComputadoraSuffixUnLitro).toContain(
+            'trip'
+        );
+        expect(messages.en.comoHacerPagoQRComputadoraSuffixUnLitro).toContain(
+            'digital wallet'
+        );
+    });
 });

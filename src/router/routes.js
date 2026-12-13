@@ -1,5 +1,12 @@
 /* jshint esversion: 6 */
-import { auth, guest, profileComplete, authAdmin, requireIdentityValidation, requireIdentityPendingRatingsAndProfile } from './middleware.js';
+import {
+    auth,
+    guest,
+    profileComplete,
+    authAdmin,
+    requireIdentityPendingRatingsAndProfile,
+    requireProfileThenIdentityValidation
+} from './middleware.js';
 import { useAuthStore } from '../stores/auth';
 import { redirectMyAccountOnDesktop } from '../utils/myAccountRouteGuards.js';
 import { ADMIN_PERMISSIONS } from '../utils/adminPermissions';
@@ -15,6 +22,8 @@ const ResetPassword = () => import('../components/views/ResetPassword.vue');
 const Profile = () => import('../components/views/Profile.vue');
 const MyTrips = () => import('../components/views/MyTrips.vue');
 const DonationAfterRating = () => import('../components/views/DonationAfterRating.vue');
+const PreviewRatePendingPassenger = () => import('../components/PreviewRatePendingPassenger.vue');
+const ClubCarpoolearWelcome = () => import('../components/views/ClubCarpoolearWelcome.vue');
 const Trips = () => import('../components/views/Trips.vue');
 const NewTrip = () => import('../components/views/NewTrip.vue');
 const Trip = () => import('../components/views/Trip.vue');
@@ -29,6 +38,8 @@ const About = () => import('../components/views/About.vue');
 const Transactions = () => import('../components/views/transactions.vue');
 const TermsAndConditions = () => import('../components/views/TermsAndConditions.vue');
 const StaticHtmlPage = () => import('../components/views/StaticHtmlPage.vue');
+const UnLitroParaCarpoolear = () =>
+    import('../components/views/UnLitroParaCarpoolear.vue');
 const AdminDashboard = () => import('../components/views/AdminDashboard.vue');
 const AdminPage = () => import('../components/views/AdminPage.vue');
 const AdminMaintenance = () => import('../components/views/AdminMaintenance.vue');
@@ -42,12 +53,16 @@ const AdminUserRecommendations = () =>
 const AdminTrips = () => import('../components/views/AdminTrips.vue');
 const AdminExcesoContribucion = () => import('../components/views/AdminExcesoContribucion.vue');
 const AdminExcesoContribucionDetail = () => import('../components/views/AdminExcesoContribucionDetail.vue');
+const AdminDonaciones = () => import('../components/views/AdminDonaciones.vue');
+const AdminClubCarpoolear = () => import('../components/views/AdminClubCarpoolear.vue');
 const UsersDeleteList = () => import('../components/views/UsersDeleteList.vue');
 const BannedUsersList = () => import('../components/views/BannedUsersList.vue');
 const AdminManualIdentityValidations = () => import('../components/views/AdminManualIdentityValidations.vue');
 const AdminManualIdentityValidationReview = () => import('../components/views/AdminManualIdentityValidationReview.vue');
 const AdminMpRejectedValidations = () => import('../components/views/AdminMpRejectedValidations.vue');
 const AdminMpRejectedValidationDetail = () => import('../components/views/AdminMpRejectedValidationDetail.vue');
+const AdminIdentityVerificationReport = () => import('../components/views/AdminIdentityVerificationReport.vue');
+const AdminManualVerificationCompletionsReport = () => import('../components/views/AdminManualVerificationCompletionsReport.vue');
 const AdminUserMigrationsList = () => import('../components/views/AdminUserMigrationsList.vue');
 const AdminUserMigrationNew = () => import('../components/views/AdminUserMigrationNew.vue');
 const Tickets = () => import('../components/views/Tickets.vue');
@@ -64,6 +79,7 @@ const AdminSupportReplyTemplateForm = () => import('../components/views/AdminSup
 const AdminChangelogs = () => import('../components/views/AdminChangelogs.vue');
 const AdminChangelogView = () => import('../components/views/AdminChangelogView.vue');
 const AdminChangelogForm = () => import('../components/views/AdminChangelogForm.vue');
+const AdminIncomeReport = () => import('../components/views/AdminIncomeReport.vue');
 const AdminCarBrands = () => import('../components/views/AdminCarBrands.vue');
 const AdminCarModels = () => import('../components/views/AdminCarModels.vue');
 const AdminCarColors = () => import('../components/views/AdminCarColors.vue');
@@ -223,6 +239,41 @@ export default [
         }
     },
     {
+        path: '/donate',
+        name: 'donate',
+        component: DonationAfterRating,
+        meta: {
+            actionbar: {
+                footer: {
+                    show: true,
+                    active_id: 'home'
+                },
+                header: {
+                    titleKey: 'donar',
+                    buttons: ['back']
+                }
+            }
+        }
+    },
+    {
+        path: '/club-carpoolear/welcome',
+        name: 'club-carpoolear-welcome',
+        component: ClubCarpoolearWelcome,
+        beforeEnter: auth,
+        meta: {
+            actionbar: {
+                footer: {
+                    show: true,
+                    active_id: 'home'
+                },
+                header: {
+                    titleKey: 'clubCarpoolearWelcomePageTitle',
+                    buttons: ['back']
+                }
+            }
+        }
+    },
+    {
         path: '/donate-after-rating/:tripId',
         name: 'donate-after-rating',
         component: DonationAfterRating,
@@ -232,9 +283,7 @@ export default [
                 auth(to, from, next);
                 return;
             }
-            requireIdentityValidation(to, from, () => {
-                profileComplete(to, from, next);
-            });
+            requireProfileThenIdentityValidation(to, from, next);
         },
         meta: {
             actionbar: {
@@ -243,7 +292,6 @@ export default [
                     active_id: 'home'
                 },
                 header: {
-                    titleKey: 'donaACarpoolear',
                     buttons: []
                 }
             }
@@ -359,9 +407,7 @@ export default [
                 auth(to, from, next);
                 return;
             }
-            requireIdentityValidation(to, from, () => {
-                profileComplete(to, from, next);
-            });
+            requireProfileThenIdentityValidation(to, from, next);
         },
         props: true,
         meta: {
@@ -380,9 +426,7 @@ export default [
                 auth(to, from, next);
                 return;
             }
-            requireIdentityValidation(to, from, () => {
-                profileComplete(to, from, next);
-            });
+            requireProfileThenIdentityValidation(to, from, next);
         },
         props: true,
         meta: {
@@ -601,6 +645,7 @@ export default [
                 path: 'identity-validation',
                 name: 'identity_validation',
                 component: IdentityValidation,
+                beforeEnter: profileComplete,
                 meta: {
                     tab: 'identity_validation',
                     actionbar: {
@@ -619,6 +664,7 @@ export default [
                 path: 'identity-validation/manual',
                 name: 'identity_validation_manual',
                 component: ManualIdentityValidation,
+                beforeEnter: profileComplete,
                 meta: {
                     tab: 'identity_validation',
                     actionbar: {
@@ -787,6 +833,19 @@ export default [
             actionbar: {
                 header: {
                     titleKey: 'validarIdentidad',
+                    buttons: ['back']
+                }
+            }
+        }
+    },
+    {
+        path: '/un-litro-para-carpoolear',
+        name: 'un_litro_para_carpoolear',
+        component: UnLitroParaCarpoolear,
+        meta: {
+            actionbar: {
+                header: {
+                    titleKey: 'unLitroParaCarpoolear',
                     buttons: ['back']
                 }
             }
@@ -1049,6 +1108,44 @@ export default [
         }
     },
     {
+        path: '/admin/donaciones',
+        name: 'admin-donaciones',
+        component: AdminDonaciones,
+        beforeEnter: authAdmin,
+        meta: {
+            adminPermission: ADMIN_PERMISSIONS.DonationsManage,
+            actionbar: {
+                footer: {
+                    show: true,
+                    active_id: 'admin'
+                },
+                header: {
+                    titleKey: 'adminDonaciones',
+                    buttons: []
+                }
+            }
+        }
+    },
+    {
+        path: '/admin/club-carpoolear',
+        name: 'admin-club-carpoolear',
+        component: AdminClubCarpoolear,
+        beforeEnter: authAdmin,
+        meta: {
+            adminPermission: ADMIN_PERMISSIONS.DonationsManage,
+            actionbar: {
+                footer: {
+                    show: true,
+                    active_id: 'admin'
+                },
+                header: {
+                    titleKey: 'adminClubCarpoolear',
+                    buttons: []
+                }
+            }
+        }
+    },
+    {
         path: '/admin/users-delete-list',
         name: 'admin-users-delete-list',
         component: UsersDeleteList,
@@ -1099,6 +1196,25 @@ export default [
                 header: {
                     titleKey: 'validacionesManuales',
                     buttons: []
+                }
+            }
+        }
+    },
+    {
+        path: '/admin/manual-verification-completions-report',
+        name: 'admin-manual-verification-completions-report',
+        component: AdminManualVerificationCompletionsReport,
+        beforeEnter: authAdmin,
+        meta: {
+            adminPermission: ADMIN_PERMISSIONS.IdentityManualReview,
+            actionbar: {
+                footer: {
+                    show: true,
+                    active_id: 'admin'
+                },
+                header: {
+                    titleKey: 'adminNavReporteVerificacionesManuales',
+                    buttons: ['back']
                 }
             }
         }
@@ -1271,6 +1387,25 @@ export default [
         }
     },
     {
+        path: '/admin/income-report',
+        name: 'admin-income-report',
+        component: AdminIncomeReport,
+        beforeEnter: authAdmin,
+        meta: {
+            adminPermission: ADMIN_PERMISSIONS.IncomeReportView,
+            actionbar: {
+                footer: {
+                    show: true,
+                    active_id: 'admin'
+                },
+                header: {
+                    titleKey: 'adminNavReporteIngresos',
+                    buttons: ['back']
+                }
+            }
+        }
+    },
+    {
         path: '/admin/changelogs/new',
         name: 'admin-changelog-new',
         component: AdminChangelogForm,
@@ -1420,6 +1555,65 @@ export default [
                 },
                 header: {
                     titleKey: 'detalleRechazoMp',
+                    buttons: ['back']
+                }
+            }
+        }
+    },
+    ...(import.meta.env.DEV
+        ? [
+            {
+                path: '/preview/donation-after-rating/:tripId?',
+                name: 'preview-donation-after-rating',
+                component: DonationAfterRating,
+                props: (route) => ({
+                    tripId: route.params.tripId || '0',
+                    preview: true
+                }),
+                meta: {
+                    actionbar: {
+                        footer: {
+                            show: true,
+                            active_id: 'home'
+                        },
+                        header: {
+                            buttons: []
+                        }
+                    }
+                }
+            },
+            {
+                path: '/preview/rate-pending-passenger',
+                name: 'preview-rate-pending-passenger',
+                component: PreviewRatePendingPassenger,
+                meta: {
+                    actionbar: {
+                        footer: {
+                            show: true,
+                            active_id: 'my-trips'
+                        },
+                        header: {
+                            buttons: []
+                        }
+                    }
+                }
+            }
+        ]
+        : []),
+    {
+        path: '/admin/identity-verification-report',
+        name: 'admin-identity-verification-report',
+        component: AdminIdentityVerificationReport,
+        beforeEnter: authAdmin,
+        meta: {
+            adminPermission: ADMIN_PERMISSIONS.IdentityStats,
+            actionbar: {
+                footer: {
+                    show: true,
+                    active_id: 'admin'
+                },
+                header: {
+                    titleKey: 'adminNavReporteVerificaciones',
                     buttons: ['back']
                 }
             }

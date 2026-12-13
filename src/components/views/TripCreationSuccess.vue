@@ -1,8 +1,33 @@
 <template>
     <div class="trip-creation-success">
-        <h2 class="trip-creation-success__title">{{ $t('tripCreationSuccessTitle') }}</h2>
-        <div class="trip-creation-success__emoji" aria-hidden="true">🥳</div>
-        <p class="trip-creation-success__heading">{{ $t('tripCreationSuccessAllSet') }}</p>
+        <template v-if="showUnLitroPayment">
+            <h2 class="trip-creation-success__title">
+                {{ $t('unLitroPublishTitle') }}
+            </h2>
+            <UnLitroPayCard
+                :trip="trip"
+                :qr-enabled="qrEnabled"
+                @pay-later="goToTrip"
+                @paid="onSelladoPaid"
+            />
+        </template>
+        <template v-else>
+            <h2 class="trip-creation-success__title">{{ $t('tripCreationSuccessTitle') }}</h2>
+            <div class="trip-creation-success__emoji" aria-hidden="true">🥳</div>
+            <p class="trip-creation-success__heading">{{ $t('tripCreationSuccessAllSet') }}</p>
+            <div v-if="unLitroKind" class="trip-creation-success__un-litro">
+                <h4 class="trip-creation-success__un-litro-title">
+                    {{ $t('unLitroSectionTitle') }}
+                </h4>
+                <UnLitroInfoCard
+                    :charged="unLitroKind === 'charged'"
+                    :club-member-exempt="clubMemberExempt"
+                    :complimentary="unLitroKind === 'complimentary'"
+                    :bonificado="unLitroKind === 'bonificado'"
+                    :free-trips-amount="freeTripsAmount"
+                />
+            </div>
+        </template>
 
         <div class="trip-creation-success__actions">
             <AppButton
@@ -109,7 +134,10 @@
             </template>
         </modal>
 
-        <div class="trip-creation-success__invite">
+        <div
+            v-if="!showUnLitroPayment"
+            class="trip-creation-success__invite"
+        >
             <TripInviteFriends
                 :trip-id="trip.id"
                 close-behavior="trip-detail"
@@ -121,14 +149,20 @@
 <script>
 import { mapState } from 'pinia';
 import TripInviteFriends from '../sections/TripInviteFriends.vue';
+import UnLitroInfoCard from '../elements/UnLitroInfoCard.vue';
+import UnLitroPayCard from '../elements/UnLitroPayCard.vue';
 import AppButton from '../ui/AppButton.vue';
 import AppField from '../ui/AppField.vue';
 import AppInput from '../ui/AppInput.vue';
 import modal from '../Modal';
 import dialogs from '../../services/dialogs.js';
 import { useAuthStore } from '../../stores/auth';
-import { shareContent } from '../../utils/shareContent.js';
-import { buildTripShareMessage } from '../../utils/tripShareMessage.js';
+import { shareTripDetail } from '../../utils/tripDetailShare.js';
+import { isSelladoPending } from '../../utils/tripSelladoDisplay.js';
+import {
+    isTripCreationPaymentQrEnabled,
+    unLitroCardKindFromTrip
+} from '../../utils/tripSelladoUi.js';
 import {
     buildTripCreationTemplateFromSnapshot,
     canSaveTripCreationTemplateName,
@@ -142,6 +176,8 @@ export default {
 
     components: {
         TripInviteFriends,
+        UnLitroInfoCard,
+        UnLitroPayCard,
         AppButton,
         AppField,
         AppInput,
@@ -156,10 +192,18 @@ export default {
         creationSnapshot: {
             type: Object,
             default: null
+        },
+        hasComplimentarySellado: {
+            type: Boolean,
+            default: false
+        },
+        clubMemberExempt: {
+            type: Boolean,
+            default: false
         }
     },
 
-    emits: ['start-return-trip'],
+    emits: ['start-return-trip', 'paid'],
 
     data() {
         return {
@@ -172,8 +216,25 @@ export default {
 
     computed: {
         ...mapState(useAuthStore, {
-            user: 'user'
+            user: 'user',
+            config: 'appConfig'
         }),
+        showUnLitroPayment() {
+            return isSelladoPending(this.trip);
+        },
+        qrEnabled() {
+            return isTripCreationPaymentQrEnabled(this.config);
+        },
+        unLitroKind() {
+            return unLitroCardKindFromTrip(this.trip, {
+                selladoEnabled:
+                    this.config && this.config.module_trip_creation_payment_enabled,
+                hasComplimentarySellado: this.hasComplimentarySellado
+            });
+        },
+        freeTripsAmount() {
+            return (this.config && this.config.module_trip_creation_payment_trips_threshold) || 0;
+        },
         canSaveTemplate() {
             const userId = this.user?.id;
             return Boolean(
@@ -194,25 +255,17 @@ export default {
     },
 
     methods: {
-        tripUrl() {
-            const route = this.$router.resolve({
-                name: 'detail_trip',
-                params: { id: this.trip.id }
-            });
-            return window.location.origin + route.href;
+        goToTrip() {
+            this.$router.push({ name: 'detail_trip', params: { id: this.trip.id } });
+        },
+        onSelladoPaid(trip) {
+            this.$emit('paid', trip);
         },
         async onShare() {
-            const url = this.tripUrl();
-            const text = buildTripShareMessage({
+            await shareTripDetail({
                 trip: this.trip,
                 locale: this.$i18n?.locale,
                 translate: (key, params) => this.$t(key, params)
-            });
-
-            await shareContent({
-                title: this.$t('tripCreationShareTrip'),
-                text,
-                url
             });
         },
         async refreshAvailableTemplates() {
@@ -280,6 +333,10 @@ export default {
                 });
             }
         }
+    },
+
+    mounted() {
+        window.scrollTo(0, 0);
     }
 };
 </script>
@@ -303,6 +360,15 @@ export default {
     margin-bottom: 1.5rem;
 }
 
+.trip-creation-success:has(.un-litro-pay-card) {
+    text-align: left;
+}
+
+.trip-creation-success:has(.un-litro-pay-card) .trip-creation-success__title {
+    color: var(--ds-action, #1e5f9e);
+    text-align: center;
+}
+
 .trip-creation-success__emoji {
     font-size: 4rem;
     line-height: 1;
@@ -313,6 +379,29 @@ export default {
     font-size: 1.25rem;
     font-weight: 700;
     margin-bottom: 1.5rem;
+}
+
+.trip-creation-success__un-litro {
+    max-width: 500px;
+    margin: 0 auto 1.5rem;
+    text-align: left;
+}
+
+.trip-creation-success :deep(.un-litro-pay-card) {
+    margin-bottom: 2rem;
+}
+
+.trip-creation-success__un-litro-title {
+    margin: 0 0 0.75rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8a8a8a;
+}
+
+.trip-creation-success__un-litro :deep(.un-litro-card) {
+    margin-bottom: 0;
 }
 
 .trip-creation-success__actions {
@@ -367,4 +456,5 @@ export default {
     line-height: 1;
     color: #555;
 }
+
 </style>

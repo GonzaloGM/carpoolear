@@ -14,13 +14,13 @@
             :to-point="locations.toPoint"
             :date-label="dateLabel"
             :time-label="timeLabel"
+            :detail-to="tripDetailRoute"
             @profile-click="onProfileClick"
-            @detail-click="onDetailClick"
         >
             <template #footer-extra>
                 <AppButton
                     v-if="showShareLocationLink"
-                    class="ongoing-trip__share-btn"
+                    class="ongoing-trip__share-btn trip-card-shell__interactive"
                     :class="{
                         'ongoing-trip__share-btn--active': isSharingLiveLocation
                     }"
@@ -48,11 +48,12 @@
 import dayjs from '../../dayjs';
 import {
     getTripLocationLabels,
-    shouldShowLiveLocationShare
+    shouldShowLiveLocationShareWithGps
 } from '../../utils/ongoingTrip.js';
 import { normalizeTripsCount } from '../../utils/profileMemberStats.js';
 import { formatTripCardDate, formatTripCardTime } from '../../utils/tripCardDisplay.js';
 import { useAuthStore } from '../../stores/auth.js';
+import { deviceHasGpsCapability } from '../../utils/deviceGps.js';
 import TripLiveShareApi from '../../services/api/TripLiveShare.js';
 import TripCardShell from './TripCardShell.vue';
 import AppButton from '../ui/AppButton.vue';
@@ -69,8 +70,14 @@ export default {
     },
     data() {
         return {
-            isSharingLiveLocation: false
+            isSharingLiveLocation: false,
+            deviceHasGps: false,
+            gpsCapabilityResolved: false
         };
+    },
+    async created() {
+        this.deviceHasGps = await deviceHasGpsCapability();
+        this.gpsCapabilityResolved = true;
     },
     watch: {
         'trip.id': {
@@ -115,12 +122,30 @@ export default {
             return formatTripCardTime(this.trip.trip_date, dayjs);
         },
         showShareLocationLink() {
+            if (!this.gpsCapabilityResolved) {
+                return false;
+            }
             const authStore = useAuthStore();
             const user = authStore.user;
             if (!user) {
                 return false;
             }
-            return shouldShowLiveLocationShare(this.trip, user.id, dayjs());
+            return shouldShowLiveLocationShareWithGps(
+                this.trip,
+                user.id,
+                dayjs(),
+                this.deviceHasGps
+            );
+        },
+        tripDetailRoute() {
+            if (!this.trip?.id) {
+                return null;
+            }
+
+            return {
+                name: 'detail_trip',
+                params: { id: this.trip.id }
+            };
         }
     },
     methods: {
@@ -149,12 +174,6 @@ export default {
                 }
             });
         },
-        onDetailClick() {
-            if (!this.trip) {
-                return;
-            }
-            this.$router.push({ name: 'detail_trip', params: { id: this.trip.id } });
-        }
     },
     components: {
         TripCardShell,

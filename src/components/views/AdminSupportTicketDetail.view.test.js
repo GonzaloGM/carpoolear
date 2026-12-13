@@ -3,7 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const viewPath = path.resolve(__dirname, 'AdminSupportTicketDetail.vue');
-const viewSource = fs.readFileSync(viewPath, 'utf8');
+const viewSource = fs
+    .readFileSync(viewPath, 'utf8')
+    .replace(/\r\n/g, '\n');
 
 describe('AdminSupportTicketDetail view', () => {
     it('shows a back link to admin tickets list', () => {
@@ -106,7 +108,8 @@ describe('AdminSupportTicketDetail view', () => {
         expect(viewSource).toContain('this.replyEditorInitialValue =');
         expect(viewSource).toContain('replyEditorKey');
         expect(viewSource).toContain('this.attachments = []');
-        expect(viewSource).toContain('attachmentInput');
+        expect(viewSource).toContain('SupportTicketAttachmentField');
+        expect(viewSource).toContain('attachmentField');
     });
 
     it('shows success and error snackbars when resolving a ticket', () => {
@@ -208,10 +211,18 @@ describe('AdminSupportTicketDetail view', () => {
         expect(viewSource).toContain('unassignTicketFromMe');
         expect(viewSource).toContain("{{ $t('asignarmeTicket') }}");
         expect(viewSource).toContain("{{ $t('desasignarmeTicket') }}");
+        expect(viewSource).toContain('confirmarReasignarmeTicket');
+        expect(viewSource).toContain('shouldConfirmReassignBeforeAssign');
+        expect(viewSource).not.toMatch(/:disabled="isAssignTicketDisabled/);
         expect(viewSource).toContain('adminAssignMe');
         expect(viewSource).toContain('adminUnassignMe');
         expect(viewSource).toContain('shouldShowAssignTicketButton');
-        expect(viewSource).toContain('isAssignTicketDisabled');
         expect(viewSource).not.toContain('ticket-assigned-to-other text-muted');
+    });
+
+    it('renders reply bodies through renderMarkdownPreview for mixed html and markdown', () => {
+        expect(viewSource).toContain('renderMarkdownPreview(reply.message_markdown)');
+        expect(viewSource).toContain("from '../../services/markdown'");
+        expect(viewSource).not.toContain('markdownToHtml(reply.message_markdown)');
     });
 });

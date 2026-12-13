@@ -1,4 +1,7 @@
 import TaggedApi from '../../classes/TaggedApi';
+import { reportFiltersToQuery } from '../../utils/identityVerificationReportFilters';
+import { incomeReportFiltersToQuery } from '../../utils/incomeReportFilters';
+import { manualVerificationCompletionsFiltersToQuery } from '../../utils/manualVerificationCompletionsReportFilters';
 
 class AdminApi extends TaggedApi {
     // modify user data.user with data
@@ -59,6 +62,12 @@ class AdminApi extends TaggedApi {
         );
     }
 
+    /**
+     * Paginated manual identity validations list.
+     * Params: page, per_page, show_resolved, status, q, sort, direction (all optional).
+     * status: see MANUAL_IDENTITY_VALIDATION_STATUS_FILTERS (ignores show_resolved when set).
+     * q: partial user name, or exact validation id when numeric.
+     */
     getManualIdentityValidations(params = {}) {
         return this.get('/api/admin/manual-identity-validations', params);
     }
@@ -106,12 +115,44 @@ class AdminApi extends TaggedApi {
         );
     }
 
+    /**
+     * Identity verification report (admin.identity.stats). Response is not wrapped in `data`.
+     * Filters: from, to (YYYY-MM-DD, required), groupBy, method, surface, platform, appVersion.
+     */
+    getIdentityVerificationReport(filters = {}) {
+        return this.get(
+            '/api/admin/identity-verification-report',
+            reportFiltersToQuery(filters)
+        );
+    }
+
+    /** Manual identity validation completions by admin (admin.identity.manual.review). */
+    getManualVerificationCompletionsReport(filters = {}) {
+        return this.get(
+            '/api/admin/manual-identity-validation-completions-report',
+            manualVerificationCompletionsFiltersToQuery(filters)
+        );
+    }
+
+    /** Platform income report (admin.income.report.view). */
+    getIncomeReport(filters = {}) {
+        return this.get('/api/admin/income-report', incomeReportFiltersToQuery(filters));
+    }
+
     getMercadoPagoRejectedValidations(params = {}) {
         return this.get('/api/admin/mercado-pago-rejected-validations', params);
     }
 
     getTripExcessContributions(params = {}) {
         return this.get('/api/admin/trip-excess-contributions', params);
+    }
+
+    getDonationPayments(params = {}) {
+        return this.get('/api/admin/donations/payments', params);
+    }
+
+    getClubCarpoolearMembers(params = {}) {
+        return this.get('/api/admin/club-carpoolear/members', params);
     }
 
     getTripExcessContribution(tripId) {

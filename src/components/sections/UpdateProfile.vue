@@ -2,56 +2,6 @@
     <div class="update-profile-component" v-if="user">
         <div class="update-profile-page__card">
             <h1 class="update-profile-page__heading">{{ $t('editarPerfil') }}</h1>
-        <div
-            class="alert alert-info"
-            v-if="
-                !user.image ||
-                user.image.length === 0 ||
-                !user.description ||
-                user.description.length === 0
-            "
-        >
-            <div class="alert-icon">
-                <i class="fa fa-exclamation" aria-hidden="true"></i>
-            </div>
-            <div class="alert-message">
-                {{ $t('hola') }}
-                <strong>{{ user.name }}</strong>
-                {{ $t('bienvenidoACarpoolear') }}
-                <span
-                    v-if="
-                        (!user.image || user.image.length === 0) &&
-                        (!user.description || user.description.length === 0)
-                    "
-                >
-                    {{ $t('completaTu') }}
-                    <strong>{{ $t('imagenPerfil') }}</strong>
-                    {{ $t('yTu') }}
-                    <strong>{{ $t('descripcion') }}</strong>
-                    {{ $t('comenzarViajar') }}
-                </span>
-                <span
-                    v-if="
-                        (!user.image || user.image.length === 0) &&
-                        !(!user.description || user.description.length === 0)
-                    "
-                >
-                    {{ $t('completaTu') }}
-                    <strong>{{ $t('imagenPerfil') }}</strong>
-                    {{ $t('comenzarViajar') }}
-                </span>
-                <span
-                    v-if="
-                        !(!user.image || user.image.length === 0) &&
-                        (!user.description || user.description.length === 0)
-                    "
-                >
-                    {{ $t('completaTu') }}
-                    <strong>{{ $t('descripcion') }}</strong>
-                    {{ $t('comenzarViajar') }}
-                </span>
-            </div>
-        </div>
         <div class="form">
             <div class="profile-top-row">
                 <div class="profile-top-content">
@@ -138,9 +88,24 @@
                     <p class="form-group">
                         {{ $t('siSosConductorDatosVisibles') }}
                     </p>
+                    <AppField>
+                        <template #label>
+                            {{ $t('tipoDocumento') }}
+                            <span
+                                class="required-field-flag"
+                                :title="$t('tituloCampoRequerido')"
+                                >(*)</span
+                            >
+                        </template>
+                        <AppSegmentToggle
+                            v-model="documentType"
+                            :options="documentTypeOptions"
+                        />
+                    </AppField>
                     <AppInput
                         id="input-dni"
-                        type="tel"
+                        :type="documentIdInputType"
+                        :class="documentIdInputClass"
                         :model-value="user.nro_doc"
                         @update:modelValue="onDniModelUpdate"
                         :placeholder="documentIdPlaceholder"
@@ -157,7 +122,6 @@
                                 >(*)</span
                             >
                             <span class="description">
-                                {{ $t('numeroDniOPasaporte') }}.
                                 {{ $t('incentivoDoc') }}
                                 <span v-if="documentIdPlaceholder">
                                     ({{ documentIdPlaceholder }})
@@ -419,6 +383,31 @@
                         ></div>
                     </div>
 
+                    <div
+                        class="checkbox update-profile-club-carpoolear"
+                        :class="{
+                            'update-profile-club-carpoolear--inactive': !isClubCarpoolearMember
+                        }"
+                    >
+                        <label>
+                            <input
+                                type="checkbox"
+                                v-model="user.show_club_carpoolear_membership"
+                                :true-value="1"
+                                :false-value="0"
+                                :disabled="!isClubCarpoolearMember"
+                            />
+                            {{ $t('mostrarMiembroClubCarpoolear') }}
+                        </label>
+                        <router-link
+                            v-if="!isClubCarpoolearMember"
+                            :to="{ name: 'donate' }"
+                            class="update-profile-club-carpoolear__join-link"
+                        >
+                            {{ $t('quieroSumarmeClubCarpoolear') }}
+                        </router-link>
+                    </div>
+
                     <div class="btn-container">
                         <span class="required-field-flag required-field-info">
                             {{ $t('camposObligatorios') }}
@@ -454,6 +443,83 @@
                     ></Uploadfile>
         </div>
         </div>
+
+        <modal
+            name="incompleteProfileWelcomeModal"
+            v-if="showIncompleteProfileWelcomeModal"
+            @close="closeIncompleteProfileWelcomeModal"
+        >
+            <template #header>
+                <h3>{{ $t('completaPerfilModalTitulo') }}</h3>
+            </template>
+            <template #body>
+                <div
+                    class="text-left color-black incomplete-profile-welcome-modal"
+                >
+                    <p class="incomplete-profile-welcome-modal__greeting">
+                        {{ $t('hola') }}
+                        <strong>{{ user.name }}</strong>
+                    </p>
+                    <p class="incomplete-profile-welcome-modal__intro">
+                        {{ $t('bienvenidoACarpoolear') }}
+                    </p>
+                    <div
+                        class="incomplete-profile-welcome-modal__panel"
+                        role="note"
+                    >
+                        <i
+                            class="fa fa-info-circle incomplete-profile-welcome-modal__icon"
+                            aria-hidden="true"
+                        ></i>
+                        <div class="incomplete-profile-welcome-modal__panel-copy">
+                            <ul
+                                class="incomplete-profile-welcome-modal__checklist"
+                            >
+                                <li
+                                    v-if="profileWelcomeMissingImage"
+                                    class="incomplete-profile-welcome-modal__checklist-item"
+                                >
+                                    <i
+                                        class="fa fa-user"
+                                        aria-hidden="true"
+                                    ></i>
+                                    <span>
+                                        {{ $t('completaTu') }}
+                                        <strong>{{
+                                            $t('imagenPerfil')
+                                        }}</strong>
+                                    </span>
+                                </li>
+                                <li
+                                    v-if="profileWelcomeMissingDescription"
+                                    class="incomplete-profile-welcome-modal__checklist-item"
+                                >
+                                    <i
+                                        class="fa fa-pencil"
+                                        aria-hidden="true"
+                                    ></i>
+                                    <span>
+                                        {{ $t('completaTu') }}
+                                        <strong>{{
+                                            $t('descripcion')
+                                        }}</strong>
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </template>
+            <template #footer>
+                <AppButton
+                    variant="primary"
+                    block
+                    @click="closeIncompleteProfileWelcomeModal"
+                >
+                    {{ $t('completaPerfilModalCta') }}
+                </AppButton>
+            </template>
+        </modal>
 
         <modal
             :name="'modal-delete-account'"
@@ -596,12 +662,15 @@ import { useDeviceStore } from '../../stores/device';
 import { useProfileStore } from '../../stores/profile';
 import { inputIsNumber } from '../../services/utility';
 import {
+    DOCUMENT_TYPE_DNI,
+    DOCUMENT_TYPE_PASSPORT,
     cleanDocumentIdForStorageFromConfig,
     formatDocumentIdFromConfig,
     formatDocumentIdInput,
-    getDocumentIdPlaceholderFromConfig,
     getMaxDocumentIdInputLengthFromConfig,
+    inferDocumentType,
     isValidDocumentIdForConfig,
+    resolveDniFormats,
     resolveProfileIdFormats
 } from '../../utils/documentId';
 import Uploadfile from '../Uploadfile';
@@ -614,6 +683,7 @@ import Spinner from '../Spinner.vue';
 import AppButton from '../ui/AppButton.vue';
 import AppField from '../ui/AppField.vue';
 import AppInput from '../ui/AppInput.vue';
+import AppSegmentToggle from '../ui/AppSegmentToggle.vue';
 import AppTextarea from '../ui/AppTextarea.vue';
 import modal from '../Modal';
 import { UserApi } from '../../services/api';
@@ -624,6 +694,7 @@ import {
 } from '../../utils/imageUpload';
 import { applyImageUploadSelection } from '../../utils/imageUploadSelection';
 import { cloneProfileUser } from '../../utils/profileUserClone';
+import { isActiveClubCarpoolearMember } from '../../utils/clubCarpoolearMember.js';
 import { DELETE_ACCOUNT_QUERY } from '../../utils/myAccountMenuItems';
 
 class Error {
@@ -669,7 +740,9 @@ export default {
             showBannedDniModal: false,
             showNegativeRatingsInModal: false,
             showMesaAyudaModal: false,
-            userApi: null
+            showIncompleteProfileWelcomeModal: false,
+            userApi: null,
+            documentType: DOCUMENT_TYPE_DNI
         };
     },
     computed: {
@@ -683,11 +756,51 @@ export default {
         ...mapState(useDeviceStore, {
             isMobile: 'isMobile'
         }),
+        documentTypeOptions() {
+            return [
+                { value: DOCUMENT_TYPE_DNI, label: this.$t('doc') },
+                { value: DOCUMENT_TYPE_PASSPORT, label: this.$t('pasaporte') }
+            ];
+        },
         documentIdMaxLength() {
-            return getMaxDocumentIdInputLengthFromConfig(this.config);
+            return getMaxDocumentIdInputLengthFromConfig(this.config, {
+                type: this.documentType
+            });
         },
         documentIdPlaceholder() {
-            return getDocumentIdPlaceholderFromConfig(this.config);
+            if (this.documentType === DOCUMENT_TYPE_PASSPORT) {
+                return 'ABC12345';
+            }
+            return resolveDniFormats(this.config).join(' / ');
+        },
+        documentIdInputType() {
+            return this.documentType === DOCUMENT_TYPE_PASSPORT ? 'text' : 'tel';
+        },
+        documentIdInputClass() {
+            return this.documentType === DOCUMENT_TYPE_PASSPORT
+                ? 'app-input--document-id-passport'
+                : '';
+        },
+        isProfileIncompleteForWelcome() {
+            if (!this.user) {
+                return false;
+            }
+            return (
+                this.profileWelcomeMissingImage ||
+                this.profileWelcomeMissingDescription
+            );
+        },
+        profileWelcomeMissingImage() {
+            if (!this.user) {
+                return false;
+            }
+            return !this.user.image || this.user.image.length === 0;
+        },
+        profileWelcomeMissingDescription() {
+            if (!this.user) {
+                return false;
+            }
+            return !this.user.description || this.user.description.length === 0;
         },
         iptUser() {
             if (this.user) {
@@ -748,6 +861,9 @@ export default {
                 this.$route.query &&
                 this.$route.query.missing === 'patente'
             );
+        },
+        isClubCarpoolearMember() {
+            return isActiveClubCarpoolearMember(this.user);
         }
     },
     methods: {
@@ -765,12 +881,28 @@ export default {
                 this.user.facebook_profile_url = normalized;
             }
         },
+        maybeOpenIncompleteProfileWelcomeModal() {
+            if (this.isProfileIncompleteForWelcome) {
+                this.showIncompleteProfileWelcomeModal = true;
+            }
+        },
+        closeIncompleteProfileWelcomeModal() {
+            this.showIncompleteProfileWelcomeModal = false;
+        },
         syncProfileDraftFromStore() {
             this.user = cloneProfileUser(this.userData);
+            if (this.user && this.user.show_club_carpoolear_membership === undefined) {
+                this.user.show_club_carpoolear_membership = 1;
+            }
+            this.documentType = inferDocumentType(
+                this.user && this.user.nro_doc,
+                resolveProfileIdFormats(this.config)
+            );
             if (this.user && this.user.nro_doc) {
                 this.user.nro_doc = formatDocumentIdFromConfig(
                     this.user.nro_doc,
-                    this.config
+                    this.config,
+                    { type: this.documentType }
                 );
             }
         },
@@ -814,7 +946,8 @@ export default {
         onDniModelUpdate(value) {
             this.user.nro_doc = formatDocumentIdInput(
                 value,
-                resolveProfileIdFormats(this.config)
+                resolveProfileIdFormats(this.config),
+                { type: this.documentType }
             );
         },
         onPhotoChange(data) {
@@ -859,7 +992,8 @@ export default {
             if (this.user && this.user.nro_doc) {
                 this.user.nro_doc = cleanDocumentIdForStorageFromConfig(
                     this.user.nro_doc,
-                    this.config
+                    this.config,
+                    { type: this.documentType }
                 );
             }
             // Only send properties the backend allows for profile edit (email is read-only)
@@ -870,7 +1004,8 @@ export default {
                 'do_not_alert_pending_rates', 'do_not_alert_pricing',
                 'autoaccept_requests', 'unaswered_messages_limit',
                 'account_number', 'account_type', 'account_bank',
-                'facebook_profile_url'
+                'facebook_profile_url',
+                'show_club_carpoolear_membership'
             ];
             const data = {};
             allowedProfileUpdateKeys.forEach((key) => {
@@ -1036,14 +1171,20 @@ export default {
 
             // Get raw DNI value (strip any dots that might be present)
             const dniRaw = this.user && this.user.nro_doc
-                ? cleanDocumentIdForStorageFromConfig(this.user.nro_doc, this.config)
+                ? cleanDocumentIdForStorageFromConfig(
+                    this.user.nro_doc,
+                    this.config,
+                    { type: this.documentType }
+                )
                 : '';
 
             if (!dniRaw || dniRaw.length < 1) {
                 this.dniError.state = true;
                 this.dniError.message = this.$t('olvidasteDni');
                 globalError = true;
-            } else if (!isValidDocumentIdForConfig(this.user.nro_doc, this.config)) {
+            } else if (!isValidDocumentIdForConfig(this.user.nro_doc, this.config, {
+                type: this.documentType
+            })) {
                 this.dniError.state = true;
                 this.dniError.message = this.$t('dniNoValido');
                 globalError = true;
@@ -1210,6 +1351,15 @@ export default {
         iptDni() {
             this.dniError.state = false;
         },
+        documentType(type) {
+            if (this.user && this.user.nro_doc) {
+                this.user.nro_doc = formatDocumentIdInput(
+                    this.user.nro_doc,
+                    resolveProfileIdFormats(this.config),
+                    { type }
+                );
+            }
+        },
         iptPhone() {
             this.phoneError.state = false;
         },
@@ -1257,6 +1407,7 @@ export default {
         } catch (ex) {
             console.log('exception', ex);
         }
+        this.maybeOpenIncompleteProfileWelcomeModal();
     },
     beforeUnmount() {
         bus.off('date-change', this.dateChange);
@@ -1269,6 +1420,7 @@ export default {
         AppButton,
         AppField,
         AppInput,
+        AppSegmentToggle,
         AppTextarea,
         modal
     }
@@ -1277,6 +1429,72 @@ export default {
 
 <!-- Add "scoped" attribute to limit CSS to this component only -->
 <style scoped>
+.incomplete-profile-welcome-modal {
+    line-height: 1.55;
+    max-width: 28rem;
+}
+
+.incomplete-profile-welcome-modal__greeting {
+    margin: 0 0 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.incomplete-profile-welcome-modal__intro {
+    margin: 0 0 1rem;
+}
+
+.incomplete-profile-welcome-modal__panel {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: 1rem 1.1rem;
+    border-radius: 12px;
+    border: 1px solid #b8d4ee;
+    background: #e8f4fc;
+}
+
+.incomplete-profile-welcome-modal__icon {
+    flex-shrink: 0;
+    font-size: 1.5rem;
+    color: var(--ds-action, #2c5f8a);
+    margin-top: 0.1rem;
+    margin-right: 0.5rem;
+}
+
+.incomplete-profile-welcome-modal__panel-copy {
+    min-width: 0;
+    flex: 1;
+}
+
+.incomplete-profile-welcome-modal__checklist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.incomplete-profile-welcome-modal__checklist-item {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    margin-bottom: 0.65rem;
+}
+
+.incomplete-profile-welcome-modal__checklist-item:last-child {
+    margin-bottom: 0;
+}
+
+.incomplete-profile-welcome-modal__checklist-item .fa {
+    color: var(--ds-action, #2c5f8a);
+    margin-top: 0.2rem;
+    width: 1rem;
+    text-align: center;
+}
+
+.incomplete-profile-welcome-modal__checklist strong {
+    color: var(--ds-action, #2c5f8a);
+}
+
 .update-profile-page__heading {
     font-size: 1.5rem;
     font-weight: 700;
@@ -1304,6 +1522,15 @@ export default {
     box-shadow: none;
     border-radius: 0;
     padding: 0;
+}
+
+.update-profile-club-carpoolear--inactive label {
+    color: #888;
+}
+
+.update-profile-club-carpoolear__join-link {
+    display: inline-block;
+    margin-top: 0.35rem;
 }
 
 .update-profile-datos-publicos {

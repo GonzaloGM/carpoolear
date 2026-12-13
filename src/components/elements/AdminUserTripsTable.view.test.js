@@ -15,13 +15,14 @@ describe('AdminUserTripsTable', () => {
         expect(source).toContain("{{ $t('asientosTotales') }}");
         expect(source).toContain("{{ $t('estado') }}");
         expect(source).toMatch(
-            /<router-link[\s\S]*name: 'detail_trip'[\s\S]*target="_blank"[\s\S]*\{\{ trip\.id \}\}/
+            /<router-link[\s\S]*name: 'detail_trip'[\s\S]*:target="inAppLinkTarget\(\)"[\s\S]*\{\{ trip\.id \}\}/
         );
     });
 
     it('opens trip detail popup from ver detalle action', () => {
         expect(source).toContain("{{ $t('verDetalleViaje') }}");
-        expect(source).toContain('openDetail');
+        expect(source).toContain('tripDetailHref');
+        expect(source).toContain('@click.prevent="openDetail(trip)"');
         expect(source).toContain("'open-detail'");
     });
 

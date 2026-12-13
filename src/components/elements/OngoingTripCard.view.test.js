@@ -19,7 +19,8 @@ describe('OngoingTripCard.vue', () => {
         expect(viewSource).toContain('isSharingLiveLocation');
         expect(viewSource).toContain('loadLiveShareStatus');
         expect(viewSource).toContain("name: 'trip_live_share'");
-        expect(viewSource).toContain('shouldShowLiveLocationShare');
+        expect(viewSource).toContain('shouldShowLiveLocationShareWithGps');
+        expect(viewSource).toContain('deviceHasGpsCapability');
         expect(viewSource).toContain('showShareLocationLink');
         expect(viewSource).toContain('#footer-extra');
         expect(viewSource).not.toContain('#actions-extra');
@@ -27,7 +28,7 @@ describe('OngoingTripCard.vue', () => {
 
     it('routes profile and detail clicks through the shell', () => {
         expect(viewSource).toContain('@profile-click="onProfileClick"');
-        expect(viewSource).toContain('@detail-click="onDetailClick"');
+        expect(viewSource).toContain(':detail-to="tripDetailRoute"');
         expect(viewSource).toContain("name: 'profile'");
         expect(viewSource).toContain("name: 'detail_trip'");
     });

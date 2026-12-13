@@ -5,6 +5,7 @@
 }
 
 .trip-card-shell {
+    position: relative;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -18,6 +19,45 @@
     color: var(--ds-text-primary);
     font-family: var(--ds-font-family);
     cursor: pointer;
+}
+
+.trip-card-shell__hit-area {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    color: transparent;
+    text-decoration: none;
+}
+
+.trip-card-shell__header,
+.trip-card-shell__body,
+.trip-card-shell__footer,
+.trip-card-shell__divider {
+    position: relative;
+    z-index: 1;
+}
+
+.trip-card-shell--linkable .trip-card-shell__header,
+.trip-card-shell--linkable .trip-card-shell__body,
+.trip-card-shell--linkable .trip-card-shell__footer,
+.trip-card-shell--linkable .trip-card-shell__divider {
+    pointer-events: none;
+}
+
+/* Descendants default to auto; mute decorative content so hits reach __hit-area */
+.trip-card-shell--linkable .trip-card-shell__header *,
+.trip-card-shell--linkable .trip-card-shell__body *,
+.trip-card-shell--linkable .trip-card-shell__footer * {
+    pointer-events: none;
+}
+
+.trip-card-shell--linkable .trip-card-shell__driver,
+.trip-card-shell--linkable .trip-card-shell__driver *,
+.trip-card-shell--linkable .trip-card-shell__detail,
+.trip-card-shell--linkable .trip-card-shell__interactive,
+.trip-card-shell--linkable .trip-card-shell__interactive * {
+    pointer-events: auto;
 }
 
 .trip-card-shell__header {
@@ -155,13 +195,13 @@
 }
 
 .trip-card-shell__seats--low {
-    background: var(--ds-error-bg);
-    color: var(--ds-error-solid);
+    background: var(--ds-warning-bg);
+    color: var(--ds-warning-solid);
 }
 
 .trip-card-shell__seats--full {
-    background: var(--ds-input-disabled-bg);
-    color: var(--ds-text-muted);
+    background: var(--ds-error-bg);
+    color: var(--ds-error-solid);
 }
 
 .trip-card-shell__divider {
@@ -322,6 +362,7 @@
     font-weight: var(--ds-button-font-weight);
     line-height: 1.25;
     text-align: center;
+    text-decoration: none;
     cursor: pointer;
     transition:
         background-color 0.15s ease,
@@ -403,8 +444,7 @@
 .trips-section__list.row > [class*='col-'] > .trip,
 .trips-list .row > [class*='col-'] > .trip,
 .row > [class*='col-'] > .trip,
-.row > [class*='col-'].trip,
-.row > [class*='col-'].trip-needs-sellado {
+.row > [class*='col-'].trip {
     height: 100%;
     width: 100%;
     max-width: 100%;

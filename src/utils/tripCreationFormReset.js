@@ -30,6 +30,7 @@ export function createInitialTripCreationTrip() {
         friendship_type_id: 2,
         estimated_time: '00:00',
         distance: 0.0,
+        selected_route_index: 0,
         co2: 0.0,
         description: '',
         allow_kids: false,
@@ -54,6 +55,7 @@ function createInitialOtherTripState(defaultTime) {
         puntoPartidaError: createTripFormError(),
         puntoLlegadaError: createTripFormError(),
         no_lucrar: false,
+        no_cobrar_sena: false,
         sameCity: false,
         points: [createEmptyTripPoint(0), createEmptyTripPoint(1)],
         date: '',
@@ -83,6 +85,7 @@ export function applyTripCreationFormReset(form, options = {}) {
     form.price = '';
     form.returnPrice = '';
     form.no_lucrar = false;
+    form.no_cobrar_sena = false;
     form.sameCity = false;
     Object.assign(form.trip, createInitialTripCreationTrip());
     form.selectedCarId = null;
@@ -106,6 +109,8 @@ export function applyTripCreationFormReset(form, options = {}) {
     form.maximum_return_seat_price_cents = 0;
     form.recommended_return_seat_price_cents = 0;
     form.tripInfoStatus = TRIP_INFO_STATUS.IDLE;
+    form.routeOptions = [];
+    form.selectedRouteIndex = 0;
     form.parentTripId = null;
     form.showReturnTrip = false;
 

@@ -4,22 +4,15 @@
             <h1 v-if="!showWizardSuccess" class="new-trip-page__heading">
                 {{ id || updatingTrip ? $t('editarViaje') : $t('crearViaje') }}
             </h1>
-            <div class="alert alert-info alert-sellado-viaje" v-if="this.config.module_trip_creation_payment_enabled">
-                <p>{{ $t('mensajeContandoSobreSelladoViaje') }}</p>
-                <p>{{ $t('podesHacerViajesGratis', { freeTrips: free_trips_amount }) }}</p>
-                <div v-if="trips_created_by_user_amount >= free_trips_amount">
-                    <p>{{ $t('yaCreasteViajes', { tripsCreated: trips_created_by_user_amount }) }}</p>
-                </div>
-                <div v-if="trips_created_by_user_amount < free_trips_amount">
-                    <p>{{ $t('teQuedaViajesGratis', { remaining: remainingFreeTrips }) }}</p>
-                </div>
-            </div>
 
             <TripCreationSuccess
                 v-if="showWizardSuccess && createdTrip"
                 :trip="createdTrip"
                 :creation-snapshot="creationSnapshot"
+                :has-complimentary-sellado="selladoComplimentary"
+                :club-member-exempt="clubMemberExempt"
                 @start-return-trip="startReturnTripCreation"
+                @paid="onCreatedTripPaid"
             />
             <NewTripCreationWizard
                 v-else
@@ -87,7 +80,22 @@ import {
 } from '../../utils/tripSeatPrice.js';
 import { seatPriceCentsFromTripPriceCents } from '../../utils/tripPriceOccupants.js';
 import { withOccupants } from '../../utils/tripContributionBreakdown.js';
-import { exceedsMaximumSeatPrice } from '../../utils/tripMaxPriceValidation.js';
+import {
+    applySelladoChargeToBreakdown,
+    isOverSelladoFreeLimit,
+    remainingSelladoFreeTrips,
+    shouldChargeSellado,
+    shouldShowClubMemberExemptCard,
+    shouldShowSelladoBonificadoCard,
+    shouldShowSelladoComplimentaryCard,
+    shouldShowUnLitroCard
+} from '../../utils/tripSelladoUi.js';
+import { isActiveClubCarpoolearMember } from '../../utils/clubCarpoolearMember.js';
+import { createVisibleTabRefreshHandler } from '../../utils/documentVisibilityRefresh.js';
+import {
+    exceedsMaximumSeatPrice,
+    resolveLiveContributionPriceError
+} from '../../utils/tripMaxPriceValidation.js';
 import { isRearMaxTwoCompatibleWithSeats, shouldBlockSeatSelection } from '../../utils/tripRearComfortSeats.js';
 import {
     countAvailableSeats,
@@ -124,6 +132,11 @@ import {
     removeEmptyIntermediatePoints
 } from '../../utils/tripCreationPoints.js';
 import { TRIP_INFO_STATUS } from '../../utils/tripCreationTripInfo.js';
+import {
+    applyRouteOptionToTripForm,
+    applyTripInfoDataForRouteIndex,
+    routeOptionAtIndex
+} from '../../utils/tripRouteOptions.js';
 import { buildTripDateForApi } from '../../utils/tripDateForApi.js';
 import NewTripCreationWizard from './NewTripCreationWizard.vue';
 import TripCreationSuccess from './TripCreationSuccess.vue';
@@ -132,8 +145,8 @@ import { handleTripCreateApiError } from '../../utils/tripCreateErrors.js';
 import { hasTooManyForeignTripEndpoints } from '../../utils/tripForeignEndpointsValidation.js';
 import {
     collectActiveValidationMessages,
-    findFirstTripFormErrorElement,
     formatTripValidationDialogMessage,
+    scrollToFirstTripFormError,
     shouldShowTripFormValidationSummary
 } from '../../utils/tripFormValidationFeedback.js';
 import { getTripValidationErrorFields } from '../../utils/tripFormValidationFields.js';
@@ -189,6 +202,7 @@ export default {
             commentError: new Error(),
             seatsError: new Error(),
             no_lucrar: false,
+            no_cobrar_sena: false,
             sameCity: false,
             points: [
                 {
@@ -213,6 +227,8 @@ export default {
             time: '12:00',
             price: '',
             needs_to_pay_for_next_trip: false,
+            has_complimentary_sellado: false,
+            club_member_exempt: false,
             maximum_trip_price_cents: 0,
             recommended_trip_price_cents: 0,
             maximum_seat_price_cents: 0,
@@ -224,6 +240,10 @@ export default {
             recommended_return_seat_price_cents: 0,
             free_trips_amount: 0,
             trips_created_by_user_amount: 0,
+            selladoQuotaLoaded: false,
+            tripInfoRequestId: 0,
+            routeOptions: [],
+            selectedRouteIndex: 0,
             route_needs_payment: false,
             returnPrice: '',
             duration: 0,
@@ -239,6 +259,7 @@ export default {
                 friendship_type_id: 2,
                 estimated_time: '00:00',
                 distance: 0.0,
+                selected_route_index: 0,
                 co2: 0.0,
                 description: '',
                 allow_kids: false,
@@ -264,9 +285,6 @@ export default {
             saving: false,
             allowForeignPoints: false,
             wantsIntermediateStops: false,
-            url: 'https://{s}.tile.osm.org/{z}/{x}/{y}.png',
-            attribution:
-                '&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors',
             showReturnTrip: false,
             showRearMaxTwoSeatsConflictModal: false,
             outboundSeatsRadioRevision: 0,
@@ -280,6 +298,7 @@ export default {
                 puntoPartidaError: new Error(),
                 puntoLlegadaError: new Error(),
                 no_lucrar: false,
+                no_cobrar_sena: false,
                 sameCity: false,
                 points: [
                     {
@@ -356,12 +375,19 @@ export default {
             this.preselectDriverCar();
         });
 
-        userApi.selladoViaje().then((result) => {
-            // if user is over the free trips limit, show a message telling them they need to pay for the next trip
-            this.needs_to_pay_for_next_trip = this.config.module_trip_creation_payment_enabled && result.data.user_over_free_limit;
-            this.free_trips_amount = result.data.free_trips_amount;
-            this.trips_created_by_user_amount = result.data.trips_created_by_user_amount;
-        });
+        this.loadSelladoViaje();
+
+        if (typeof document !== 'undefined') {
+            this._clubStatusVisibilityHandler = createVisibleTabRefreshHandler(
+                () => {
+                    this.refreshClubCarpoolearStatus();
+                }
+            );
+            document.addEventListener(
+                'visibilitychange',
+                this._clubStatusVisibilityHandler
+            );
+        }
 
         if (!this.id) {
             this.$nextTick(() => {
@@ -410,7 +436,17 @@ export default {
             });
         }
     },
-    beforeUnmount() {},
+    beforeUnmount() {
+        if (
+            this._clubStatusVisibilityHandler &&
+            typeof document !== 'undefined'
+        ) {
+            document.removeEventListener(
+                'visibilitychange',
+                this._clubStatusVisibilityHandler
+            );
+        }
+    },
 
     computed: {
         ...mapState(useAuthStore, {
@@ -462,6 +498,11 @@ export default {
         CO2String() {
             return (Math.floor(this.trip.distance / 1000) * 0.15).toFixed(1)  + ' Kg';
         },
+        hasMultipleRouteOptions() {
+            return (
+                Array.isArray(this.routeOptions) && this.routeOptions.length > 1
+            );
+        },
         otherTripDistanceString() {
             return Math.floor(this.otherTrip.trip.distance / 1000) + ' Km';
         },
@@ -486,7 +527,64 @@ export default {
             return this.config ? this.config.trip_card_design : '';
         },
         remainingFreeTrips() {
-            return this.free_trips_amount - this.trips_created_by_user_amount;
+            return remainingSelladoFreeTrips(
+                this.free_trips_amount,
+                this.trips_created_by_user_amount
+            );
+        },
+        showUnLitroCard() {
+            return shouldShowUnLitroCard({
+                selladoEnabled: this.config && this.config.module_trip_creation_payment_enabled
+            });
+        },
+        selladoUserOverFreeLimit() {
+            return isOverSelladoFreeLimit({
+                quotaLoaded: this.selladoQuotaLoaded,
+                remainingFreeTrips: this.remainingFreeTrips,
+                userOverFreeLimit: this.needs_to_pay_for_next_trip
+            });
+        },
+        clubMemberExempt() {
+            return (
+                Boolean(this.club_member_exempt) ||
+                isActiveClubCarpoolearMember(this.user)
+            );
+        },
+        selladoClubExempt() {
+            return shouldShowClubMemberExemptCard({
+                selladoEnabled:
+                    this.config && this.config.module_trip_creation_payment_enabled,
+                routeNeedsPayment: this.route_needs_payment,
+                clubMemberExempt: this.clubMemberExempt
+            });
+        },
+        selladoCharged() {
+            return shouldChargeSellado({
+                selladoEnabled: this.config && this.config.module_trip_creation_payment_enabled,
+                routeNeedsPayment: this.route_needs_payment,
+                userOverFreeLimit: this.selladoUserOverFreeLimit,
+                hasComplimentarySellado: this.has_complimentary_sellado,
+                clubMemberExempt: this.clubMemberExempt
+            });
+        },
+        selladoComplimentary() {
+            return shouldShowSelladoComplimentaryCard({
+                selladoEnabled: this.config && this.config.module_trip_creation_payment_enabled,
+                routeNeedsPayment: this.route_needs_payment,
+                userOverFreeLimit: this.selladoUserOverFreeLimit,
+                hasComplimentarySellado: this.has_complimentary_sellado,
+                clubMemberExempt: this.clubMemberExempt
+            });
+        },
+        selladoBonificado() {
+            if (this.selladoClubExempt) {
+                return false;
+            }
+            return shouldShowSelladoBonificadoCard({
+                selladoEnabled: this.config && this.config.module_trip_creation_payment_enabled,
+                routeNeedsPayment: this.route_needs_payment,
+                hasComplimentarySellado: this.has_complimentary_sellado
+            });
         },
         center() {
             return this.config.map_coordinates;
@@ -495,21 +593,38 @@ export default {
             return this.config.map_zoom;
         },
         contribucionPorPersonaTooltipText() {
-            if (this.config && this.config.module_trip_creation_payment_enabled) {
+            if (this.selladoCharged) {
                 return this.$t('contribucionPorPersonaTooltipConSellado');
             }
             return this.$t('contribucionPorPersonaTooltipSinSellado');
         },
         contribucionRecomendadaCardDescripcionText() {
-            if (this.config && this.config.module_trip_creation_payment_enabled) {
+            if (this.selladoCharged) {
                 return this.$t('contribucionRecomendadaCardDescripcionConSellado');
             }
             return this.$t('contribucionRecomendadaCardDescripcionSinSellado');
         },
         contributionPricingBreakdown() {
             return withOccupants(
-                this.pricing_breakdown,
+                applySelladoChargeToBreakdown(
+                    this.pricing_breakdown,
+                    this.selladoCharged
+                ),
                 this.trip.rear_max_two_passengers
+            );
+        },
+        recommendedSeatPriceCentsForDisplay() {
+            const breakdown = this.contributionPricingBreakdown;
+            if (breakdown && breakdown.per_person_cents != null) {
+                return breakdown.per_person_cents;
+            }
+            return this.recommended_seat_price_cents;
+        },
+        selladoAmountCents() {
+            return (
+                (this.config &&
+                    this.config.module_trip_creation_payment_amount_cents) ||
+                0
             );
         },
         activeFormValidationMessages() {
@@ -784,16 +899,13 @@ export default {
         },
         jumpToError() {
             const root = this.$refs.tripCreationWizard?.$el || this.$el;
-            const element = findFirstTripFormErrorElement(root);
-            if (element) {
-                this.$scrollToElement(element);
+            if (scrollToFirstTripFormError(root)) {
                 return;
             }
 
-            let hasError = document.getElementsByClassName('has-error');
+            const hasError = document.getElementsByClassName('has-error');
             if (hasError.length) {
-                let fallbackElement = hasError[0];
-                this.$scrollToElement(fallbackElement);
+                this.$scrollToElement(hasError[0]);
             }
         },
         getTripValidationDialogMessage() {
@@ -878,6 +990,8 @@ export default {
         }
         
         this.trip.seat_price_cents = trip.seat_price_cents;
+        this.selectedRouteIndex = Number(trip.selected_route_index) || 0;
+        this.trip.selected_route_index = this.selectedRouteIndex;
         const restoredPrice =
             priceInputNumberFromStoredSeatPriceCents(trip.seat_price_cents);
         if (restoredPrice !== null) {
@@ -1454,6 +1568,10 @@ export default {
                     this.saving = false;
                     return;
                 }
+                if (this.$redirectToMyTripsIfPendingRatingsRequired()) {
+                    this.saving = false;
+                    return;
+                }
                 let trip = this.getSaveInfo(this, this.estimatedTimeString);
                 trip.is_passenger = trip.is_passenger ? 1 : 0;
                 this.normalizeAllowFlagsForApi(trip);
@@ -1534,6 +1652,9 @@ export default {
 
             if (type === 'trip') {
                 this.tripInfoStatus = TRIP_INFO_STATUS.IDLE;
+                this.selectedRouteIndex = 0;
+                this.trip.selected_route_index = 0;
+                this.routeOptions = [];
                 this.addPoint();
                 // Mirror the entire points array
                 this.otherTrip.points = this.points.slice().reverse().map(point => ({
@@ -1595,11 +1716,39 @@ export default {
         refreshTripCreationTemplates() {
             this.$refs.tripCreationWizard?.refreshAvailableTemplates?.();
         },
+        refreshClubCarpoolearStatus() {
+            const authStore = useAuthStore();
+
+            return Promise.all([authStore.fetchUser(), this.loadSelladoViaje()]);
+        },
+        loadSelladoViaje() {
+            return userApi.selladoViaje().then((result) => {
+                this.needs_to_pay_for_next_trip =
+                    this.config.module_trip_creation_payment_enabled &&
+                    result.data.user_over_free_limit;
+                this.free_trips_amount = result.data.free_trips_amount;
+                this.trips_created_by_user_amount =
+                    result.data.trips_created_by_user_amount;
+                this.has_complimentary_sellado = Boolean(
+                    result.data.has_complimentary_sellado
+                );
+                this.club_member_exempt = Boolean(
+                    result.data.club_member_exempt
+                );
+                this.selladoQuotaLoaded = true;
+            });
+        },
+        onCreatedTripPaid(trip) {
+            if (trip) {
+                this.createdTrip = trip;
+            }
+        },
         finalizeTripCreationSuccess(trip) {
             this.$refs.tripCreationWizard?.cancelDraftSave?.();
             this.createdTrip = trip;
             this.showWizardSuccess = true;
             this.formValidationAttempted = false;
+            this.loadSelladoViaje();
             if (this.user?.id != null) {
                 clearTripCreationDraft(this.user.id);
             }
@@ -1657,6 +1806,9 @@ export default {
             }
             // Always recalculate trip info
             this.tripInfoStatus = TRIP_INFO_STATUS.IDLE;
+            this.selectedRouteIndex = 0;
+            this.trip.selected_route_index = 0;
+            this.routeOptions = [];
             this.calcRoute('trip');
         },
 
@@ -1678,31 +1830,30 @@ export default {
             let data = {
                 points: points.map((point) => point.location)
             };
+            if (type === 'trip') {
+                data.route_index = this.selectedRouteIndex;
+            }
 
             if (type === 'trip') {
                 this.tripInfoStatus = TRIP_INFO_STATUS.LOADING;
+                this.tripInfoRequestId += 1;
             }
+            const requestId = this.tripInfoRequestId;
 
             tripApi.getTripInfo(data).then((result) => {
+                if (type === 'trip' && requestId !== this.tripInfoRequestId) {
+                    return;
+                }
                 if (result.status === true) {
                     if (type === 'trip') {
                         this.tripInfoStatus = TRIP_INFO_STATUS.READY;
                     }
-                    trip.trip.distance = result.data.distance;
-                    trip.duration = result.data.duration;
-                    trip.trip.co2 = result.data.co2;
-                    trip.route_needs_payment = result.data.route_needs_payment;
-                    
-                    if (type === 'trip') {
-                        this.maximum_trip_price_cents = result.data.maximum_trip_price_cents;
-                        this.recommended_trip_price_cents = result.data.recommended_trip_price_cents;
-                        this.pricing_breakdown = result.data.pricing_breakdown || null;
-                        this.recalculateRecommendedPrice();
-                    } else {
-                        this.maximum_return_trip_price_cents = result.data.maximum_trip_price_cents;
-                        this.recommended_return_trip_price_cents = result.data.recommended_trip_price_cents;
-                        this.recalculateRecommendedReturnPrice();
-                    }
+                    applyTripInfoDataForRouteIndex(
+                        this,
+                        result.data,
+                        type === 'trip' ? this.selectedRouteIndex : 0,
+                        type
+                    );
                 } else if (result.error_code === 'routing_service_unavailable') {
                     if (type === 'trip') {
                         this.tripInfoStatus = TRIP_INFO_STATUS.ERROR;
@@ -1714,45 +1865,50 @@ export default {
                     this.tripInfoStatus = TRIP_INFO_STATUS.ERROR;
                 }
             }).catch(() => {
+                if (type === 'trip' && requestId !== this.tripInfoRequestId) {
+                    return;
+                }
                 if (type === 'trip') {
                     this.tripInfoStatus = TRIP_INFO_STATUS.ERROR;
                 }
             });
 
         },
-        validatePrice() {
-            const p = parseSeatPriceInput(this.price);
-            if (isNegativeSeatPriceInput(this.price)) {
-                this.markNegativeContributionError(this.priceError);
+        onRouteIndexSelected(routeIndex) {
+            const index = Number(routeIndex) || 0;
+            this.selectedRouteIndex = index;
+            this.trip.selected_route_index = index;
+            const option = routeOptionAtIndex(
+                { route_options: this.routeOptions },
+                index
+            );
+            if (option) {
+                applyRouteOptionToTripForm(this, option, index, 'trip');
                 return;
             }
-            if (
+            this.calcRoute('trip');
+        },
+        validatePrice() {
+            const p = parseSeatPriceInput(this.price);
+            const exceedsMax =
                 this.config.module_max_price_enabled &&
                 exceedsMaximumSeatPrice({
                     seatPriceUnits: p,
                     maximumSeatPriceCents: this.maximum_seat_price_cents,
                     maximumTripPriceCents: this.maximum_trip_price_cents
-                })
-            ) {
-                this.priceError.state = true;
-                this.priceError.message = this.getMaxContributionExceededMessage(
-                    this.maximum_seat_price_cents
-                );
-                this.markMaxContributionExceededWarningAsShown();
-            } else if (
-                this.priceError.message ===
-                this.getMaxContributionExceededMessage(
+                });
+            const nextError = resolveLiveContributionPriceError({
+                isNegative: isNegativeSeatPriceInput(this.price),
+                exceedsMax,
+                negativeMessage: this.$t('contribucionPorPersonaNegativa'),
+                maxExceededMessage: this.getMaxContributionExceededMessage(
                     this.maximum_seat_price_cents
                 )
-            ) {
-                this.priceError.state = false;
-            }
-            if (
-                p !== null &&
-                this.priceError.message ===
-                    this.$t('contribucionPorPersonaRequerida')
-            ) {
-                this.priceError.state = false;
+            });
+            this.priceError.state = nextError.state;
+            this.priceError.message = nextError.message;
+            if (exceedsMax) {
+                this.markMaxContributionExceededWarningAsShown();
             }
         },
         recalculateRecommendedPrice() {
@@ -1891,38 +2047,23 @@ export default {
         },
         validateReturnPrice() {
             const p = parseSeatPriceInput(this.returnPrice);
-            if (isNegativeSeatPriceInput(this.returnPrice)) {
-                this.markNegativeContributionError(this.returnPriceError);
-                return;
-            }
-            if (
-                exceedsMaximumSeatPrice({
-                    seatPriceUnits: p,
-                    maximumSeatPriceCents:
-                        this.maximum_return_seat_price_cents,
-                    maximumTripPriceCents:
-                        this.maximum_return_trip_price_cents
-                })
-            ) {
-                this.returnPriceError.state = true;
-                this.returnPriceError.message = this.getMaxContributionExceededMessage(
-                    this.maximum_return_seat_price_cents
-                );
-                this.markReturnMaxContributionExceededWarningAsShown();
-            } else if (
-                this.returnPriceError.message ===
-                this.getMaxContributionExceededMessage(
+            const exceedsMax = exceedsMaximumSeatPrice({
+                seatPriceUnits: p,
+                maximumSeatPriceCents: this.maximum_return_seat_price_cents,
+                maximumTripPriceCents: this.maximum_return_trip_price_cents
+            });
+            const nextError = resolveLiveContributionPriceError({
+                isNegative: isNegativeSeatPriceInput(this.returnPrice),
+                exceedsMax,
+                negativeMessage: this.$t('contribucionPorPersonaNegativa'),
+                maxExceededMessage: this.getMaxContributionExceededMessage(
                     this.maximum_return_seat_price_cents
                 )
-            ) {
-                this.returnPriceError.state = false;
-            }
-            if (
-                p !== null &&
-                this.returnPriceError.message ===
-                    this.$t('contribucionPorPersonaRequerida')
-            ) {
-                this.returnPriceError.state = false;
+            });
+            this.returnPriceError.state = nextError.state;
+            this.returnPriceError.message = nextError.message;
+            if (exceedsMax) {
+                this.markReturnMaxContributionExceededWarningAsShown();
             }
         },
         resetReturnPoints(m, index) {
@@ -2122,9 +2263,6 @@ span.error.max-contribution-reminder {
 textarea.form-control {
     min-height: 14em;
     height: auto;
-}
-.alert-sellado-viaje {
-    margin-top: -1em;
 }
 
 .trip-car-selection__label {

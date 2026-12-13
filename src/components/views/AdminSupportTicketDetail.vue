@@ -29,7 +29,6 @@
             <AppButton
                 v-if="showAssignTicketButton"
                 variant="secondary"
-                :disabled="isAssignTicketDisabled(ticket, currentAdminId)"
                 @click="assignTicketToMe"
             >
                 {{ $t('asignarmeTicket') }}
@@ -87,7 +86,7 @@
                     </strong>
                     <small class="reply-meta-date" :title="fullDate(reply.created_at)">{{ relativeDate(reply.created_at) }}</small>
                 </p>
-                <div v-html="markdownToHtml(reply.message_markdown)"></div>
+                <div v-html="renderMarkdownPreview(reply.message_markdown)"></div>
                 <div v-if="reply.attachments && reply.attachments.length" class="reply-attachments">
                     <img
                         v-for="attachment in reply.attachments"
@@ -119,7 +118,12 @@
                 resizable
                 :class="supportTicketReplyEditorClass"
             />
-            <input ref="attachmentInput" class="mtop-10" type="file" :accept="imageUploadAccept" multiple @change="onAttachments" />
+            <SupportTicketAttachmentField
+                ref="attachmentField"
+                v-model="attachments"
+                class="mtop-10"
+                :max-count="maxTicketAttachments"
+            />
             <div class="reply-actions">
                 <div class="reply-actions-left">
                     <AppButton
@@ -236,7 +240,7 @@ import AppButton from '../ui/AppButton.vue';
 import AppField from '../ui/AppField.vue';
 import AppInput from '../ui/AppInput.vue';
 import AppTextarea from '../ui/AppTextarea.vue';
-import { markdownToHtml } from '../../services/markdown';
+import { renderMarkdownPreview } from '../../services/markdown';
 import { interpolateSupportTemplateVariables } from '../../utils/supportTemplateInterpolation';
 import { ticketReplyBodyAlreadyUsed, isDuplicateReplyApiError } from '../../utils/supportTicketReplyDuplicate';
 import {
@@ -258,20 +262,18 @@ import {
     SUPPORT_TICKET_REPLY_EDITOR_HEIGHT,
     SUPPORT_TICKET_REPLY_EDITOR_CLASS
 } from '../../utils/supportTicketReplyEditor';
-import {
-    IMAGE_UPLOAD_ACCEPT
-} from '../../utils/imageUpload';
-import { applyImageUploadSelection } from '../../utils/imageUploadSelection';
 import { compressImageFilesForUpload } from '../../utils/imageUploadCompress';
+import SupportTicketAttachmentField from '../SupportTicketAttachmentField.vue';
 import {
     assignedAdminDisplayName,
     hasActiveTicketAssignment,
-    isAssignTicketDisabled,
     isReplyBlockedByOtherAdminAssignment,
     isTicketAssignedToAdmin,
+    shouldConfirmReassignBeforeAssign,
     shouldShowAssignTicketButton
 } from '../../utils/adminSupportTicketAssignment';
 import { useAuthStore } from '../../stores/auth';
+import { getSupportTicketMaxAttachments } from '../../utils/supportTicketAttachments';
 
 const PRIORITY_LABEL_KEYS = {
     low: 'prioridadBaja',
@@ -297,7 +299,6 @@ export default {
             ticket: null,
             attachmentBlobUrls: {},
             attachments: [],
-            imageUploadAccept: IMAGE_UPLOAD_ACCEPT,
             internalNote: '',
             ticketType: '',
             ticketTypeOptions,
@@ -392,13 +393,16 @@ export default {
             return this.ticket
                 && hasActiveTicketAssignment(this.ticket)
                 && !isTicketAssignedToAdmin(this.ticket, this.currentAdminId);
+        },
+        maxTicketAttachments() {
+            return getSupportTicketMaxAttachments(useAuthStore().appConfig);
         }
     },
     methods: {
         assignedAdminDisplayName,
-        isAssignTicketDisabled,
+        shouldConfirmReassignBeforeAssign,
         openBlobImageInNewTab,
-        markdownToHtml,
+        renderMarkdownPreview,
         ticketSourceLabelKey,
         ...mapActions(useTicketsStore, {
             fetchAdminOne: 'fetchAdminOne',
@@ -466,20 +470,6 @@ export default {
         fullDate(value) {
             if (!value) return '-';
             return dayjs(value).format('YYYY-MM-DD HH:mm:ss');
-        },
-        onAttachments(event) {
-            const { files, rejected } = applyImageUploadSelection(
-                this,
-                event,
-                event.target.files,
-                {
-                    limit: 3,
-                    config: useAuthStore().appConfig
-                }
-            );
-            if (!rejected) {
-                this.attachments = files;
-            }
         },
         refresh() {
             return this.fetchAdminOne(this.id).then((data) => {
@@ -581,8 +571,10 @@ export default {
                         this.replyEditorInitialValue = '';
                         this.replyEditorKey += 1;
                         this.attachments = [];
-                        const input = this.$refs.attachmentInput;
-                        if (input) input.value = '';
+                        const field = this.$refs.attachmentField;
+                        if (field && field.resetInput) {
+                            field.resetInput();
+                        }
                     } catch (e) {
                         console.warn('AdminSupportTicketDetail: could not reset reply form', e);
                     }
@@ -700,8 +692,11 @@ export default {
                 });
         },
         assignTicketToMe() {
-            if (isAssignTicketDisabled(this.ticket, this.currentAdminId)) {
-                return;
+            if (shouldConfirmReassignBeforeAssign(this.ticket, this.currentAdminId)) {
+                const assigneeName = assignedAdminDisplayName(this.ticket) || this.$t('equipoCarpoolear');
+                if (!window.confirm(this.$t('confirmarReasignarmeTicket', { name: assigneeName }))) {
+                    return;
+                }
             }
             this.adminAssignMe(this.id)
                 .then(() => this.refresh())
@@ -735,7 +730,8 @@ export default {
         AppButton,
         AppField,
         AppInput,
-        AppTextarea
+        AppTextarea,
+        SupportTicketAttachmentField
     }
 };
 </script>

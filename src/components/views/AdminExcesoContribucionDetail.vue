@@ -46,9 +46,12 @@
                             <strong>{{ $t('fecha') }}:</strong> {{ formatDate(item.trip_date) }}
                         </p>
                         <p><strong>{{ $t('contribucion') }}:</strong> {{ formatTripContributionPesosLabel(item.seat_price_cents) }}</p>
+                        <p><strong>{{ $t('contribucionMaximaColumna') }}:</strong> {{ formatTripContributionPesosLabel(item.maximum_seat_price_cents) }}</p>
                         <p><strong>{{ $t('contribucionPotencial') }}:</strong> {{ formatTripContributionPesosLabel(item.potential_seat_price_cents) }}</p>
                         <p><strong>{{ $t('contribucionPromedio') }}:</strong> {{ formatAdminTripContributionLabel(item.average_contribution_cents) ?? $t('noDisponible') }}</p>
                         <p><strong>{{ $t('porcentajeExceso') }}:</strong> {{ formatAdminExcessContributionPercentageLabel(item.excess_contribution_percentage) ?? $t('noDisponible') }}</p>
+                        <p><strong>{{ $t('contribucionSospechada') }}:</strong> {{ formatAdminSuspectedContributionLabel(item.suspected_contribution) ?? $t('noDisponible') }}</p>
+                        <p><strong>{{ $t('telefonoEnDescripcion') }}:</strong> {{ item.phone_in_description ? $t('si') : $t('no') }}</p>
                         <p v-if="item.description">
                             <strong>{{ $t('descripcion') }}:</strong> {{ item.description }}
                         </p>
@@ -83,23 +86,45 @@
                             <span v-else>-</span>
                         </p>
 
-                        <div class="admin-exceso-actions">
-                            <AppButton
-                                v-if="item.user_id"
-                                variant="secondary"
-                                size="sm"
+                        <div v-if="canManageSupportTickets" class="admin-exceso-actions">
+                            <router-link
+                                v-if="hasExcessTicket"
+                                class="admin-exceso-existing-ticket"
                                 :to="{
-                                    name: 'admin-support-ticket-new',
-                                    query: {
-                                        userId: item.user_id,
-                                        userName: item.user_name,
-                                        type: 'excess_contribution',
-                                        subject: $t('ticketTypeExcessContribution')
-                                    }
+                                    name: 'admin-support-ticket-detail',
+                                    params: { id: item.excess_contribution_ticket_id }
                                 }"
                             >
-                                {{ $t('crearTicketSoporte') }}
-                            </AppButton>
+                                {{ $t('excessContributionTicketView') }}
+                                #{{ item.excess_contribution_ticket_id }}
+                            </router-link>
+                            <template v-else>
+                                <AppButton
+                                    variant="secondary"
+                                    size="sm"
+                                    class="admin-exceso-support-ticket"
+                                    :to="{
+                                        name: 'admin-support-ticket-new',
+                                        query: {
+                                            userId: item.user_id,
+                                            userName: item.user_name,
+                                            type: 'excess_contribution',
+                                            subject: $t('ticketTypeExcessContribution'),
+                                            tripId: item.id
+                                        }
+                                    }"
+                                >
+                                    {{ $t('crearTicketSoporte') }}
+                                </AppButton>
+                                <AppButton
+                                    variant="secondary"
+                                    size="sm"
+                                    class="admin-exceso-templated-ticket"
+                                    @click="openTicketTemplateModal"
+                                >
+                                    {{ $t('excessContributionTemplatedTicketButton') }}
+                                </AppButton>
+                            </template>
                         </div>
 
                         <div class="admin-exceso-status-actions mt-3">
@@ -122,13 +147,62 @@
                 <div v-else class="alert alert-warning">{{ $t('noHayExcesoContribucion') }}</div>
             </div>
         </div>
+
+        <div
+            v-if="ticketTemplateModalOpen"
+            class="admin-exceso-template-modal-backdrop"
+            data-testid="excess-ticket-template-modal"
+            @click.self="closeTicketTemplateModal"
+        >
+            <div class="admin-exceso-template-modal-dialog" @click.stop>
+                <div class="admin-exceso-template-modal-header">
+                    <strong class="admin-exceso-template-modal-title">{{ $t('plantillasModalTitulo') }}</strong>
+                    <button
+                        type="button"
+                        class="close admin-exceso-template-modal-close"
+                        @click="closeTicketTemplateModal"
+                    >
+                        &times;
+                    </button>
+                </div>
+                <ul class="list-unstyled admin-exceso-template-modal-list">
+                    <li
+                        v-for="template in ticketTemplates"
+                        :key="template.id"
+                        class="admin-exceso-template-modal-item"
+                    >
+                        <label class="admin-exceso-template-modal-option">
+                            <input
+                                v-model="selectedTicketTemplateId"
+                                type="radio"
+                                name="excess-ticket-template"
+                                :value="template.id"
+                                :data-testid="`excess-ticket-template-${template.id}`"
+                            />
+                            {{ $t(template.labelKey) }}
+                        </label>
+                    </li>
+                </ul>
+                <AppButton
+                    variant="primary"
+                    data-testid="excess-ticket-template-create"
+                    :disabled="!selectedTicketTemplateId"
+                    @click="createTicketFromSelectedTemplate"
+                >
+                    {{ $t('crearTicket') }}
+                </AppButton>
+            </div>
+        </div>
     </AdminLayout>
 </template>
 
 <script>
+import { mapState } from 'pinia';
 import AdminLayout from '../layouts/AdminLayout.vue';
 import AppButton from '../ui/AppButton.vue';
 import { AdminApi } from '../../services/api';
+import { useAuthStore } from '../../stores/auth';
+import { can, ADMIN_PERMISSIONS } from '../../utils/adminPermissions';
 import { getAdminUserProfileRoute } from '../../utils/adminProfileRoute';
 import {
     adminTripSearchRoute,
@@ -140,8 +214,13 @@ import {
     excessContributionSupportTicketsRoute,
     formatTripContributionPesosLabel,
     formatAdminTripContributionLabel,
-    formatAdminExcessContributionPercentageLabel
+    formatAdminExcessContributionPercentageLabel,
+    formatAdminSuspectedContributionLabel
 } from '../../utils/adminTripExcessContributionList';
+import {
+    EXCESS_CONTRIBUTION_TICKET_TEMPLATES,
+    excessContributionTemplatedTicketNewRoute
+} from '../../utils/adminTripExcessContributionTicketTemplates';
 
 export default {
     name: 'AdminExcesoContribucionDetail',
@@ -156,10 +235,25 @@ export default {
             item: null,
             loading: true,
             updatingStatus: false,
-            pendingStatus: null
+            pendingStatus: null,
+            ticketTemplateModalOpen: false,
+            selectedTicketTemplateId: '',
+            ticketTemplates: EXCESS_CONTRIBUTION_TICKET_TEMPLATES
         };
     },
     computed: {
+        ...mapState(useAuthStore, {
+            authUser: 'user'
+        }),
+        canManageSupportTickets() {
+            return (
+                Boolean(this.item && this.item.user_id) &&
+                can(this.authUser, ADMIN_PERMISSIONS.SupportTickets)
+            );
+        },
+        hasExcessTicket() {
+            return Boolean(this.item && this.item.excess_contribution_ticket_id);
+        },
         statusActions() {
             if (!this.item) {
                 return [];
@@ -171,6 +265,7 @@ export default {
         formatTripContributionPesosLabel,
         formatAdminTripContributionLabel,
         formatAdminExcessContributionPercentageLabel,
+        formatAdminSuspectedContributionLabel,
         excessContributionStatusLabel,
         excessContributionStatusClass,
         excessContributionStatusActionLabel,
@@ -215,6 +310,28 @@ export default {
                     this.updatingStatus = false;
                     this.pendingStatus = null;
                 });
+        },
+        openTicketTemplateModal() {
+            this.selectedTicketTemplateId = '';
+            this.ticketTemplateModalOpen = true;
+        },
+        closeTicketTemplateModal() {
+            this.ticketTemplateModalOpen = false;
+            this.selectedTicketTemplateId = '';
+        },
+        createTicketFromSelectedTemplate() {
+            if (!this.item || !this.selectedTicketTemplateId) {
+                return;
+            }
+            const agentName = this.authUser && this.authUser.name;
+            this.$router.push(
+                excessContributionTemplatedTicketNewRoute(
+                    this.item,
+                    this.selectedTicketTemplateId,
+                    (key, params) => this.$t(key, params),
+                    { agentName }
+                )
+            );
         }
     },
     mounted() {
@@ -230,6 +347,68 @@ export default {
 <style scoped>
 .admin-exceso-back {
     margin-bottom: 16px;
+}
+
+.admin-exceso-templated-ticket {
+    margin-left: 8px;
+}
+
+.admin-exceso-template-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px;
+    overflow-y: auto;
+}
+
+.admin-exceso-template-modal-dialog {
+    background: #fff;
+    border-radius: 4px;
+    max-width: 520px;
+    width: 100%;
+    padding: 16px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+}
+
+.admin-exceso-template-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+}
+
+.admin-exceso-template-modal-title {
+    font-size: 20px;
+    line-height: 1.2;
+    color: #222;
+}
+
+.admin-exceso-template-modal-close {
+    background: transparent;
+    border: none;
+    font-size: 22px;
+    line-height: 1;
+    padding: 0 6px;
+}
+
+.admin-exceso-template-modal-list {
+    margin: 16px 0;
+}
+
+.admin-exceso-template-modal-item + .admin-exceso-template-modal-item {
+    margin-top: 8px;
+}
+
+.admin-exceso-template-modal-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
 .admin-exceso-status-action + .admin-exceso-status-action {

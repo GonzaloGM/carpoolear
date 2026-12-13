@@ -3,7 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const viewPath = path.resolve(__dirname, 'TicketDetail.vue');
-const viewSource = fs.readFileSync(viewPath, 'utf8');
+const viewSource = fs
+    .readFileSync(viewPath, 'utf8')
+    .replace(/\r\n/g, '\n');
 
 describe('TicketDetail user view', () => {
     it('shows ticket detail page title', () => {
@@ -76,11 +78,10 @@ describe('TicketDetail user view', () => {
         expect(viewSource).toContain("!['Resuelto', 'Cerrado'].includes(this.ticket.status)");
     });
 
-    it('shows close ticket only while under review, not when resolved or closed', () => {
-        expect(viewSource).toContain('showUserCloseButton');
-        expect(viewSource).toContain("this.ticket.status === 'En revision'");
-        expect(viewSource).not.toContain("['Resuelto', 'En revision']");
-        expect(viewSource).not.toContain('v-else-if="showUserCloseButton"');
+    it('does not show a close ticket button on the user-facing ticket detail', () => {
+        expect(viewSource).not.toContain('showUserCloseButton');
+        expect(viewSource).not.toContain("$t('cerrarTicket')");
+        expect(viewSource).not.toContain('@click="closeTicket"');
     });
 
     it('shows relative message date with tooltip containing full timestamp', () => {
@@ -111,14 +112,16 @@ describe('TicketDetail user view', () => {
         expect(viewSource).toContain('replyEditorKey: 0');
         expect(viewSource).toContain('this.replyEditorKey += 1');
         expect(viewSource).toContain('this.attachments = []');
-        expect(viewSource).toContain('attachmentInput');
+        expect(viewSource).toContain('SupportTicketAttachmentField');
+        expect(viewSource).toContain('attachmentField');
     });
 
-    it('shows success and error snackbars when the user closes a ticket', () => {
-        expect(viewSource).toContain('ticketCerrado');
-        expect(viewSource).toContain('errorCerrandoTicket');
-        expect(viewSource).toContain("dialogs.message(this.$t('ticketCerrado')");
-        expect(viewSource).toContain("dialogs.message(this.$t('errorCerrandoTicket')");
+    it('does not expose user-side close ticket actions or snackbars', () => {
+        expect(viewSource).not.toContain('closeTicketAction');
+        expect(viewSource).not.toContain("dialogs.message(this.$t('ticketCerrado')");
+        expect(viewSource).not.toContain("dialogs.message(this.$t('errorCerrandoTicket')");
+        expect(viewSource).not.toContain('mensajeOpcionalCierre');
+        expect(viewSource).not.toContain('confirmarCierreTicket');
     });
 
     it('uses a taller, vertically resizable reply editor', () => {
@@ -127,5 +130,10 @@ describe('TicketDetail user view', () => {
         expect(viewSource).toContain('resizable');
         expect(viewSource).toContain(':class="supportTicketReplyEditorClass"');
         expect(viewSource).not.toContain('height="140px"');
+    });
+
+    it('renders reply bodies through renderMarkdownPreview for mixed html and markdown', () => {
+        expect(viewSource).toContain('renderMarkdownPreview(reply.message_markdown)');
+        expect(viewSource).not.toContain('markdownToHtml(reply.message_markdown)');
     });
 });

@@ -49,18 +49,38 @@
                             {{ conversation.title }}
                         </router-link>
                     </h2>
-                    <UserRatingsCounts :ratings="otherUserRatings" />
+                    <div class="conversation_user_header_meta">
+                        <UserRatingsCounts :ratings="otherUserRatings" />
+                        <p
+                            v-if="lastConnectionFormatted"
+                            class="chat_last_connection"
+                        >
+                            <strong>{{ $t('ultimaConexion') }}</strong>
+                            <span> {{ lastConnectionFormatted }}</span>
+                        </p>
+                    </div>
                 </div>
-                <h2 v-else>{{ conversation.title }}</h2>
+                <div v-else class="conversation_user_header_title_row">
+                    <h2>{{ conversation.title }}</h2>
+                    <p
+                        v-if="lastConnectionFormatted"
+                        class="chat_last_connection conversation_user_header_meta_only_connection"
+                    >
+                        <strong>{{ $t('ultimaConexion') }}</strong>
+                        <span> {{ lastConnectionFormatted }}</span>
+                    </p>
+                </div>
                 <CoordinateTrip></CoordinateTrip>
-                <p
-                    v-if="lastConnectionFormatted"
-                    class="chat_last_connection"
-                >
-                    <strong>{{ $t('ultimaConexion') }}</strong>
-                    <span> {{ lastConnectionFormatted }}</span>
-                </p>
                 </template>
+            </div>
+            <div
+                v-if="isConversationClosed"
+                class="list-group-item conversation-chat-closed"
+                role="status"
+            >
+                <p class="alert alert-warning conversation-chat-closed__message">
+                    {{ $t('chatCerrado') }}
+                </p>
             </div>
             <div
                 id="messagesWrapper"
@@ -72,10 +92,22 @@
                         id="btn-more"
                         @click="searchMore"
                         v-if="!lastPageConversation"
+                        :disabled="loadingOlderMessages"
                         class="btn text-center btn-full-width"
                     >
                         {{ $t('verMasMensajes') }}
                     </button>
+                    <p
+                        v-else-if="conversation.history_pruned"
+                        class="messages-retention-note"
+                        role="status"
+                    >
+                        {{
+                            $t('messagesRetentionNote', {
+                                period: messageRetentionPeriod
+                            })
+                        }}
+                    </p>
                 </div>
                 <template
                     v-for="item in messagesWithDaySeparators"
@@ -98,7 +130,7 @@
                     ></MessageView>
                 </template>
             </div>
-            <div class="list-group-item message-composer">
+            <div class="list-group-item message-composer" v-if="!isConversationClosed">
                 <div class="message-composer-editor-wrap">
                     <editor
                         :key="editorKey"
@@ -157,6 +189,7 @@ import {
     getOtherParticipantRatings
 } from '../../utils/conversationOtherUserRatings.js';
 import { buildMessagesWithDaySeparators } from '../../utils/chatMessageDaySeparators.js';
+import { redirectOnIdentityValidationRequiredError } from '../../utils/identityValidationNavigation.js';
 
 export default {
     name: 'conversation-chat',
@@ -166,6 +199,7 @@ export default {
             editorKey: 0,
             editorHasContent: false,
             mustJump: false,
+            loadingOlderMessages: false,
             sending: {
                 message: false
             },
@@ -250,6 +284,17 @@ export default {
         isGroupChat() {
             return isTripGroupConversation(this.conversation);
         },
+        isConversationClosed() {
+            if (!this.conversation) return false;
+            return !!this.conversation.closed || !!this.conversation.closed_at;
+        },
+        messageRetentionPeriod() {
+            const years = Number(this.config?.messages_retention_years) || 1;
+            if (this.$i18n.locale === 'en') {
+                return years === 1 ? '1 year' : `${years} years`;
+            }
+            return `${years} ${years === 1 ? 'año' : 'años'}`;
+        },
         groupChatTitle() {
             return formatTripGroupChatTitle(
                 this.$t.bind(this),
@@ -297,15 +342,24 @@ export default {
         sendMessage() {
             if (this.$redirectToIdentityValidationIfRequired()) return;
             if (this.$redirectToMyTripsIfPendingRatingsRequired()) return;
+            if (this.isConversationClosed) return;
             const editor = this.$refs.messageEditor;
             if (!editor) return;
             const text = (editor.invoke('getMarkdown') || '').trim();
             if (text.length) {
                 this.sending.message = true;
                 this.send(text)
+                    .then(() => {
+                        // Only clear the composer once the message was sent.
+                        this.editorKey += 1;
+                        this.editorHasContent = false;
+                        this.$forceUpdate();
+                    })
                     .catch((err) => {
                         if (this.$checkError(err, 'identity_validation_required')) {
-                            this.$router.push({ name: 'identity_validation' });
+                            if (!redirectOnIdentityValidationRequiredError(this.$router)) {
+                                this.$router.push({ name: 'identity_validation' });
+                            }
                             dialogs.message(this.$t('debesValidarIdentidadParaAccion'), {
                                 estado: 'error'
                             });
@@ -313,9 +367,6 @@ export default {
                     })
                     .finally(() => {
                         this.sending.message = false;
-                        this.editorKey += 1;
-                        this.editorHasContent = false;
-                        this.$forceUpdate();
                     });
             }
         },
@@ -339,7 +390,33 @@ export default {
         },
 
         searchMore() {
-            this.findMessage({ more: true });
+            if (this.loadingOlderMessages || this.lastPageConversation) {
+                return Promise.resolve();
+            }
+
+            const wrapper = this.$refs.messagesWrapper;
+            const previousScrollTop = wrapper ? wrapper.scrollTop : 0;
+            const previousScrollHeight = wrapper ? wrapper.scrollHeight : 0;
+            const previousMessageCount = this.messages.length;
+            this.loadingOlderMessages = true;
+
+            return this.findMessage({ more: true })
+                .then(() =>
+                    this.$nextTick(() => {
+                        if (
+                            wrapper &&
+                            this.messages.length > previousMessageCount
+                        ) {
+                            wrapper.scrollTop =
+                                previousScrollTop +
+                                wrapper.scrollHeight -
+                                previousScrollHeight;
+                        }
+                    })
+                )
+                .finally(() => {
+                    this.loadingOlderMessages = false;
+                });
         },
 
         toggleNotifications() {
@@ -433,7 +510,9 @@ export default {
             }
         },
         messages: function () {
-            this.mustJump = true;
+            if (!this.loadingOlderMessages) {
+                this.mustJump = true;
+            }
         }
     },
     props: ['id'],
@@ -456,10 +535,39 @@ export default {
 }
 .conversation_user_header_title_row h2 {
     margin: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.conversation_user_header_meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-left: auto;
+}
+.conversation_user_header_meta .chat_last_connection {
+    margin: 0;
+    font-size: 13px;
+    white-space: nowrap;
+}
+.conversation_user_header_meta_only_connection {
+    margin: 0;
+    margin-left: auto;
+    font-size: 13px;
+    white-space: nowrap;
 }
 #btn-more {
     padding: 1em 0;
     margin-top: 1.5rem;
+}
+.messages-retention-note {
+    background-color: #f5f5f5;
+    border-radius: 0.25rem;
+    color: #555;
+    font-size: 14px;
+    margin: 1.5rem 0 0;
+    padding: 1rem 0.75rem;
+    text-align: center;
 }
 #btn-send {
     color: #fff;

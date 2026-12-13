@@ -1,6 +1,7 @@
 /**
  * If identity validation is required for the current user and they are not validated,
  * redirects to the identity validation page and returns true.
+ * Incomplete profile redirects to edit profile first (same as trip create / messages).
  * Call before restricted actions (send message, request seat, accept/reject passenger, create trip).
  * @param {object} router - Vue Router instance (e.g. this.$router)
  * @returns {boolean} true if redirect was performed (caller should abort); false otherwise
@@ -8,38 +9,12 @@
 export function redirectToIdentityValidationIfRequired (router) {
     try {
         const { useAuthStore } = require('../src/stores/auth');
+        const { redirectIfIdentityValidationRequired } = require('../src/utils/identityValidationNavigation');
         const authStore = useAuthStore();
-        const config = authStore.appConfig;
-        const user = authStore.user;
-        
-        if (!config || !user) {
-            return false;
-        }
-        
-        const enforced =
-            config.identity_validation_enabled === true &&
-            config.identity_validation_optional !== true;
-        if (!enforced) {
-            return false;
-        }
-
-        // Check new users (identity_validation_required_for_user flag)
-        if (user.identity_validation_required_for_user && !user.identity_validated) {
-            router.push({ name: 'identity_validation' });
-            return true;
-        }
-
-        // Check current users with deadline (validate_by_date)
-        if (user.validate_by_date && !user.identity_validated) {
-            const [y, m, d] = user.validate_by_date.split('-').map(Number);
-            const deadlineEndOfDay = new Date(y, m - 1, d, 23, 59, 59, 999).getTime();
-            if (Date.now() >= deadlineEndOfDay) {
-                router.push({ name: 'identity_validation' });
-                return true;
-            }
-        }
-        
-        return false;
+        return redirectIfIdentityValidationRequired(router, {
+            user: authStore.user,
+            config: authStore.appConfig
+        });
     } catch (e) {
         console.log('[identity check] ERROR:', e.message);
         return false;
@@ -71,26 +46,46 @@ export function cssvar (name) {
     return getComputedStyle(document.documentElement).getPropertyValue(name);
 }
 
+/**
+ * Laravel validation payloads often use `errors.error` as either a string or string[].
+ * Older code assumed an array only; iterating a string matched character-by-character and broke detection.
+ */
+function normalizeValidationErrorCodes (error) {
+    if (error.status !== 422 || !error.data || !error.data.errors) {
+        return [];
+    }
+    const raw = error.data.errors.error;
+    if (raw == null) {
+        return [];
+    }
+    if (Array.isArray(raw)) {
+        return raw;
+    }
+    if (typeof raw === 'string') {
+        return raw.length ? [raw] : [];
+    }
+    return [];
+}
+
 export function checkError (error, message) {
-    if (error.status === 422) {
-        if (error.data && error.data.errors && error.data.errors.error && error.data.errors.error.length) {
-            for (let i = 0; i < error.data.errors.error.length; i++) {
-                const errorMessage = error.data.errors.error[i];
-                if (errorMessage === message) {
-                    return true;
-                }
-            }
+    if (!error || error.status !== 422) {
+        return false;
+    }
+    const codes = normalizeValidationErrorCodes(error);
+    for (let i = 0; i < codes.length; i++) {
+        if (codes[i] === message) {
+            return true;
         }
     }
     return false;
 }
 
 export function getErrors (error) {
-    if (error.status === 422) {
-        if (error.data && error.data.errors && error.data.errors.error && error.data.errors.error.length) {
-            return error.data.errors.error;
-        }
+    if (!error || error.status !== 422) {
+        return undefined;
     }
+    const codes = normalizeValidationErrorCodes(error);
+    return codes.length ? codes : undefined;
 }
 
 export function scrollToElement (element, offset) {

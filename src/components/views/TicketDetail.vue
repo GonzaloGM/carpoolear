@@ -19,7 +19,7 @@
                     <strong>{{ replyAuthorLabel(reply) }}</strong>
                     <small class="reply-meta-date" :title="fullDate(reply.created_at)">{{ relativeDate(reply.created_at) }}</small>
                 </p>
-                <div v-html="markdownToHtml(reply.message_markdown)"></div>
+                <div v-html="renderMarkdownPreview(reply.message_markdown)"></div>
                 <div v-if="reply.attachments && reply.attachments.length" class="reply-attachments">
                     <img
                         v-for="attachment in reply.attachments"
@@ -48,8 +48,11 @@
                     :class="supportTicketReplyEditorClass"
                 />
                 <label class="control-label mtop-10">{{ $t('adjuntarImagenes') }}</label>
-                <input ref="attachmentInput" class="mtop-10" type="file" :accept="imageUploadAccept" multiple @change="onAttachments" />
-                <p class="help-block">{{ $t('maximo3Imagenes') }}</p>
+                <SupportTicketAttachmentField
+                    ref="attachmentField"
+                    v-model="attachments"
+                    :max-count="maxTicketAttachments"
+                />
                 <AppButton
                     variant="primary"
                     :loading="replySubmitting"
@@ -57,14 +60,6 @@
                     @click="sendReply"
                 >
                     {{ replySubmitting ? $t('enviando') : $t('responder') }}
-                </AppButton>
-                <AppButton
-                    v-if="showUserCloseButton"
-                    variant="secondary"
-                    class="mleft-10"
-                    @click="closeTicket"
-                >
-                    {{ $t('cerrarTicket') }}
                 </AppButton>
             </div>
         </div>
@@ -77,7 +72,7 @@ import ToastUiEditor from '../elements/ToastUiEditor.vue';
 import AppButton from '../ui/AppButton.vue';
 import { useTicketsStore } from '../../stores/tickets';
 import { ticketReplyBodyAlreadyUsed, isDuplicateReplyApiError } from '../../utils/supportTicketReplyDuplicate';
-import { markdownToHtml } from '../../services/markdown';
+import { renderMarkdownPreview } from '../../services/markdown';
 import {
     fetchSupportTicketAttachmentBlob,
     openBlobImageInNewTab
@@ -92,12 +87,10 @@ import {
     SUPPORT_TICKET_REPLY_EDITOR_HEIGHT,
     SUPPORT_TICKET_REPLY_EDITOR_CLASS
 } from '../../utils/supportTicketReplyEditor';
-import {
-    IMAGE_UPLOAD_ACCEPT
-} from '../../utils/imageUpload';
-import { applyImageUploadSelection } from '../../utils/imageUploadSelection';
 import { compressImageFilesForUpload } from '../../utils/imageUploadCompress';
+import SupportTicketAttachmentField from '../SupportTicketAttachmentField.vue';
 import { useAuthStore } from '../../stores/auth';
+import { getSupportTicketMaxAttachments } from '../../utils/supportTicketAttachments';
 
 const SUCCESS_TOAST_OPTIONS = { estado: 'success', duration: 2 };
 const ERROR_TOAST_OPTIONS = { estado: 'error', duration: 3 };
@@ -110,7 +103,6 @@ export default {
             ticket: null,
             attachmentBlobUrls: {},
             attachments: [],
-            imageUploadAccept: IMAGE_UPLOAD_ACCEPT,
             editorOptions: {
                 usageStatistics: false,
                 hideModeSwitch: true,
@@ -130,17 +122,16 @@ export default {
             return this.ticket
                 && !['Resuelto', 'Cerrado'].includes(this.ticket.status);
         },
-        showUserCloseButton() {
-            return this.ticket && this.ticket.status === 'En revision';
+        maxTicketAttachments() {
+            return getSupportTicketMaxAttachments(useAuthStore().appConfig);
         }
     },
     methods: {
         openBlobImageInNewTab,
-        markdownToHtml,
+        renderMarkdownPreview,
         ...mapActions(useTicketsStore, {
             fetchOne: 'fetchOne',
-            replyTicket: 'replyTicket',
-            closeTicketAction: 'closeTicket'
+            replyTicket: 'replyTicket'
         }),
         capitalizeFirst(value) {
             if (!value) return '';
@@ -164,20 +155,6 @@ export default {
         fullDate(value) {
             if (!value) return '-';
             return dayjs(value).format('YYYY-MM-DD HH:mm:ss');
-        },
-        onAttachments(event) {
-            const { files, rejected } = applyImageUploadSelection(
-                this,
-                event,
-                event.target.files,
-                {
-                    limit: 3,
-                    config: useAuthStore().appConfig
-                }
-            );
-            if (!rejected) {
-                this.attachments = files;
-            }
         },
         refresh() {
             return this.fetchOne(this.id).then((data) => {
@@ -246,31 +223,20 @@ export default {
                     try {
                         this.replyEditorKey += 1;
                         this.attachments = [];
-                        const input = this.$refs.attachmentInput;
-                        if (input) input.value = '';
+                        const field = this.$refs.attachmentField;
+                        if (field && field.resetInput) {
+                            field.resetInput();
+                        }
                     } catch (e) {
                         console.warn('TicketDetail: could not reset reply form', e);
                     }
-                });
-        },
-        closeTicket() {
-            const message = window.prompt(this.$t('mensajeOpcionalCierre')) || '';
-            if (!window.confirm(this.$t('confirmarCierreTicket'))) {
-                return;
-            }
-            this.closeTicketAction(this.id, { message_markdown: message })
-                .then(() => this.refresh())
-                .then(() => {
-                    dialogs.message(this.$t('ticketCerrado'), SUCCESS_TOAST_OPTIONS);
-                })
-                .catch(() => {
-                    dialogs.message(this.$t('errorCerrandoTicket'), ERROR_TOAST_OPTIONS);
                 });
         }
     },
     components: {
         editor: ToastUiEditor,
-        AppButton
+        AppButton,
+        SupportTicketAttachmentField
     },
     mounted() {
         this.refresh();
